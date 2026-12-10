@@ -109,7 +109,7 @@ export function createParlor(container, hooks = {}) {
   const machinePositions = [];
 
   function buildIsland(sx) {
-    const faceX = 1.25 * sx, cx = faceX + 0.6 * sx, len = 16.8, cz = -4.6;   // runs to z 3.8, leaving a blank end panel
+    const faceX = 1.25 * sx, cx = faceX + 0.6 * sx, len = 16, cz = -5;   // runs to z 3.0: the end panels face the entrance
     const base = box(1.2, 0.82, len, mat(0x5a3420)); base.position.set(cx, 0.41, cz); scene.add(base);
     const lip = box(1.26, 0.04, len, mat(0xe9dcc0)); lip.position.set(cx, 0.84, cz); scene.add(lip);
     const back = box(1.2, 1.0, len, mat(0x24161f)); back.position.set(cx, 1.34, cz); scene.add(back);
@@ -303,7 +303,7 @@ export function createParlor(container, hooks = {}) {
   for (const [w, h, x, y] of [[0.62, 0.04, 0, 1.36], [0.62, 0.04, 0, 0.64], [0.04, 0.76, 0.3, 1.0], [0.04, 0.76, -0.3, 1.0]]) { const f = box(w, h, 0.04, frameM); f.position.set(x, y, 0); board.add(f); }
   const ledge = box(0.56, 0.02, 0.06, frameM); ledge.position.set(0, 0.63, 0.03); board.add(ledge);
   const chalk = box(0.06, 0.012, 0.012, mat(0xffffff)); chalk.position.set(0.12, 0.645, 0.04); board.add(chalk);
-  board.position.set(1.235, 0.42, 3.15); board.rotation.y = -Math.PI / 2; board.scale.setScalar(0.95);   // hung on the blank panel at the end of the right-hand row
+  board.position.set(1.85, 0.42, 3.025); board.scale.setScalar(0.95);   // hung on the end panel of the right-hand row, facing the entrance
   board.traverse(o => { if (o.isMesh) o.userData.kind = 'board'; });
   pickables.push(board); scene.add(board);
 
@@ -344,12 +344,13 @@ export function createParlor(container, hooks = {}) {
   const SEAT = { pos: new THREE.Vector3(0.38, 1.42, 1.6), look: new THREE.Vector3(1.25, 1.4, 1.6) };
   function frameHome() {
     const a = camera.aspect;
-    if (a >= 1.2) { camera.fov = 55; HOME.pos.set(-0.45, 1.62, 4.7); HOME.look.set(0.6, 1.4, -0.6); }
+    if (a >= 1.2) { camera.fov = 55; HOME.pos.set(-0.25, 1.62, 5.6); HOME.look.set(0.45, 1.35, -0.6); }
     else if (a >= 0.8) { camera.fov = 64; HOME.pos.set(-0.35, 1.62, 5.2); HOME.look.set(0.25, 1.55, 0); }
     else { camera.fov = 72; HOME.pos.set(-0.3, 1.55, 4.4); HOME.look.set(1.0, 1.0, 1.4); }
     camera.updateProjectionMatrix();
   }
   const look = new THREE.Vector3();
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
   let camMode = 'home', fly = null;
   // looking straight at the CRT, close enough that the screen fills most of the view
   const TVVIEW = { pos: new THREE.Vector3(), look: new THREE.Vector3() };
@@ -399,6 +400,41 @@ export function createParlor(container, hooks = {}) {
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   let hover = null, mouse = { x: 0, y: 0 };
+  // Drag (or swipe on a phone) to look around from the entrance, so the TV and the guestbook are always in reach.
+  const lookOff = { yaw: 0, pitch: 0, tYaw: 0, tPitch: 0 };
+  const YAW_MIN = -0.9, YAW_MAX = 0.75, PITCH_MAX = 0.4;
+  let drag = null, dragged = false;
+  const cvs = renderer.domElement;
+  cvs.addEventListener('pointerdown', (ev) => {
+    if (!active || fly || camMode !== 'home' || ev.button > 0) return;
+    drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, yaw: lookOff.tYaw, pitch: lookOff.tPitch };
+    dragged = false;
+  });
+  cvs.addEventListener('pointermove', (ev) => {
+    if (!drag || ev.pointerId !== drag.id) return;
+    const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+    if (!dragged && Math.hypot(dx, dy) < 8) return;
+    if (!dragged) { dragged = true; try { cvs.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } hooks.onLook && hooks.onLook(); }
+    const k = 1.5 / Math.max(320, Math.min(window.innerWidth, 900));
+    lookOff.tYaw = THREE.MathUtils.clamp(drag.yaw - dx * k, YAW_MIN, YAW_MAX);   // grab-and-drag, like a photo sphere
+    lookOff.tPitch = THREE.MathUtils.clamp(drag.pitch - dy * k, -PITCH_MAX, PITCH_MAX);
+  });
+  const endDrag = (ev) => { if (drag && ev.pointerId === drag.id) drag = null; };
+  cvs.addEventListener('pointerup', endDrag);
+  cvs.addEventListener('pointercancel', endDrag);
+  function aimAt(p) {   // turn the home view toward a point (used by the on-screen shortcuts)
+    const base = HOME.look.clone().sub(HOME.pos), to = p.clone().sub(HOME.pos);
+    const yb = Math.atan2(base.x, -base.z), yt = Math.atan2(to.x, -to.z);
+    const pb = Math.atan2(base.y, Math.hypot(base.x, base.z)), pt = Math.atan2(to.y, Math.hypot(to.x, to.z));
+    lookOff.tYaw = THREE.MathUtils.clamp(yt - yb, YAW_MIN, YAW_MAX);
+    lookOff.tPitch = THREE.MathUtils.clamp(-(pt - pb), -PITCH_MAX, PITCH_MAX);
+  }
+  function homeLook(out) {   // HOME.look turned by the drag offset, around the camera
+    const d = HOME.look.clone().sub(HOME.pos);
+    const r = d.length(), yaw0 = Math.atan2(d.x, -d.z), pitch0 = Math.atan2(d.y, Math.hypot(d.x, d.z));
+    const yaw = yaw0 + lookOff.yaw, pitch = THREE.MathUtils.clamp(pitch0 - lookOff.pitch, -1.2, 1.2);
+    return out.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(r).add(camera.position);
+  }
   function pick(ev) {
     const r = renderer.domElement.getBoundingClientRect();
     ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
@@ -414,6 +450,7 @@ export function createParlor(container, hooks = {}) {
   });
   renderer.domElement.addEventListener('click', (ev) => {
     if (!active || fly) return;
+    if (dragged) { dragged = false; return; }   // that was a look-around drag, not a tap
     const k = pick(ev);
     if (k === 'tsukikage') hooks.onMachine && hooks.onMachine();
     else if (k === 'tv') hooks.onTV && hooks.onTV();
@@ -454,8 +491,10 @@ export function createParlor(container, hooks = {}) {
       camera.position.lerpVectors(fly.from, fly.to, e); look.lerpVectors(fly.fromLook, fly.toLook, e);
       if (k >= 1) { const r = fly.res; fly = null; r(); }
     } else if (camMode === 'home') {
-      camera.position.set(HOME.pos.x + mouse.x * 0.18, HOME.pos.y - mouse.y * 0.08, HOME.pos.z);
-      look.copy(HOME.look);
+      lookOff.yaw += (lookOff.tYaw - lookOff.yaw) * 0.18; lookOff.pitch += (lookOff.tPitch - lookOff.pitch) * 0.18;
+      const sway = drag || coarse ? 0 : 1;   // no mouse sway on touch screens or mid-drag
+      camera.position.set(HOME.pos.x + mouse.x * 0.18 * sway, HOME.pos.y - mouse.y * 0.08 * sway, HOME.pos.z);
+      homeLook(look);
     }
     camera.lookAt(look);
     composer.render();
@@ -467,7 +506,10 @@ export function createParlor(container, hooks = {}) {
     async sitDown() { camMode = 'seat'; await flyTo(SEAT, 850); },
     async watchTV() { camMode = 'tv'; computeTVView(); await flyTo(TVVIEW, 1000); },
     tvScreenRect,
-    async standUp() { camMode = 'home'; await flyTo(HOME, 700); },
+    async standUp() { camMode = 'home'; await flyTo({ pos: HOME.pos, look: homeLook(new THREE.Vector3()).sub(camera.position).add(HOME.pos) }, 700); },
+    lookAtTV() { aimAt(tv.localToWorld(new THREE.Vector3(0, 0, 0.2))); },
+    lookAtBoard() { aimAt(board.localToWorld(new THREE.Vector3(0, 1.0, 0))); },
+    lookHome() { lookOff.tYaw = 0; lookOff.tPitch = 0; },
     snapHome() { camMode = 'home'; fly = null; camera.position.copy(HOME.pos); look.copy(HOME.look); },
     setActive(v) { active = v; if (!v) { hover = null; placeLabels(); } },
   };

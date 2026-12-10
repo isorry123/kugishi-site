@@ -32,6 +32,7 @@
   <button class="navbtn" data-open="about">About</button>
   <button class="navbtn" data-action="vlog">Dev vlog</button>
   <button class="navbtn" data-action="guestbook">Guestbook</button>
+  <button class="navbtn icon mobileonly" data-action="lookBoard" aria-label="Guestbook" title="Guestbook">📝</button>
   <button class="navbtn hot" data-action="game">Play Kugishi</button>
   <button class="navbtn icon" id="soundBtn" aria-label="Toggle sound" title="Sound">🔊</button>
 </header>
@@ -51,7 +52,8 @@
     <button class="btn ghost" data-action="vlog">Dev vlog</button>
     <button class="btn ghost small" data-action="play">Try Tsukikage</button>
   </div>
-  <p class="hint">Click the glowing machine to play. The TV has the dev vlog, and the chalkboard is the guestbook.</p>
+  <p class="hint">Click the glowing machine to play. The TV has the dev vlog, and the chalkboard is the guestbook. Drag to look around.</p>
+  <p class="touchhint" id="swipeHint">👆 Swipe to look around. Tap the TV for the dev vlog, the chalkboard for the guestbook.</p>
 </section>
 
 <div id="tvOverlay" class="tvov" hidden>

@@ -73,7 +73,18 @@ async function leaveTV() {
   await standUp();
 }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && watching) leaveTV(); });
+// The game demo needs a mouse and keyboard, so phones and tablets get a "play on a computer" note instead.
+const isTouchDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+  (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) ||
+  (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches);
 function openGame() {
+  if (GAME_URL && isTouchDevice) {
+    $('#gameText').textContent = 'The Kugishi demo is made for a computer with a mouse and keyboard, so it doesn\'t run on phones or tablets yet. Open kugishi.com on a desktop or laptop to play it. In the meantime, Tsukikage, the glowing machine here on the floor, works fine on your phone.';
+    $('#gameDlg p:not(#gameText)')?.remove();
+    $('#gameDlg .row').innerHTML = '<button class="btn small" data-action="play">Try Tsukikage</button><button class="btn small ghost" data-action="copyLink">Copy the link</button>';
+    $('#gameDlg').showModal();
+    return;
+  }
   if (GAME_URL) { location.href = GAME_URL; return; }
   const link = $('#gameLink');
   if (GAME_URL) { link.href = GAME_URL; link.hidden = false; $('#gameText').textContent = 'The browser demo of the real game runs right here, with nothing to download or install.'; }
@@ -85,7 +96,12 @@ document.addEventListener('click', (e) => {
     const act = a.dataset.action;
     if (act === 'vlog') openVlog();
     else if (act === 'game') { closeDialogs(); openGame(); }
-    else if (act === 'play') sitDown();
+    else if (act === 'play') { closeDialogs(); sitDown(); }
+    else if (act === 'copyLink') {
+      navigator.clipboard?.writeText('https://kugishi.com/').then(() => toast('Link copied. Open it on your computer to play.'), () => toast('kugishi.com'));
+    }
+    else if (act === 'lookTV') parlor ? parlor.lookAtTV() : openVlog();
+    else if (act === 'lookBoard') { if (parlor) parlor.lookAtBoard(); openGuestbook(); }
     else if (act === 'guestbook') openGuestbook();
     else if (act === 'leaveTV') leaveTV();
   }
@@ -131,6 +147,7 @@ async function initParlor() {
       onTV: () => { if (!watching) openVlog(); },
       onBoard: () => { if (!watching) openGuestbook(); },
       onResize: () => placeTV(),
+      onLook: () => { hero.classList.add('mini'); $('#swipeHint')?.classList.add('gone'); },
       labelBoard: $('#labelBoard'),
       onOtherMachine: () => toast('調整中: the kugishi is still tuning this one. Try Tsukikage, the glowing machine.'),
       labelMachine: $('#labelMachine'),
