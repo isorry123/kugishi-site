@@ -2,7 +2,7 @@
 
 // ---- Links: fill these in when they exist ----
 const DEVLOG_URL = 'https://www.youtube.com/playlist?list=PLEqVwS-9mFXk';   // Kugishi Dev Log on YouTube
-const GAME_URL = '';     // TODO: the browser (WebGL) demo, e.g. 'play/' once it's approved and uploaded
+const GAME_URL = 'play/';   // the browser (WebGL) build of the real game
 
 const $ = (s) => document.querySelector(s);
 const toastEl = $('#toast');
@@ -74,6 +74,7 @@ async function leaveTV() {
 }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && watching) leaveTV(); });
 function openGame() {
+  if (GAME_URL) { location.href = GAME_URL; return; }
   const link = $('#gameLink');
   if (GAME_URL) { link.href = GAME_URL; link.hidden = false; $('#gameText').textContent = 'The browser demo of the real game runs right here, with nothing to download or install.'; }
   $('#gameDlg').showModal();
