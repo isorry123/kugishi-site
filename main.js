@@ -1,7 +1,7 @@
 // Kugishi landing page: wires the 3D parlor, the Tsukikage machine and the dialogs together.
 
 // ---- Links: fill these in when they exist ----
-const DEVLOG_URL = '';   // TODO(Spencer): paste the dev vlog URL (YouTube playlist etc.) when the first episode is up
+const DEVLOG_URL = 'https://www.youtube.com/playlist?list=PLEqVwS-9mFXk';   // Kugishi Dev Log on YouTube
 const GAME_URL = '';     // TODO: the browser (WebGL) demo, e.g. 'play/' once it's approved and uploaded
 
 const $ = (s) => document.querySelector(s);
@@ -15,8 +15,23 @@ function toast(text, ms = 3200) {
 let soundOn = localStorage.getItem('kg-sound') !== '0';
 const soundBtn = $('#soundBtn');
 const paintSound = () => { soundBtn.textContent = soundOn ? '🔊' : '🔇'; soundBtn.setAttribute('aria-pressed', String(soundOn)); };
-soundBtn.addEventListener('click', () => { soundOn = !soundOn; localStorage.setItem('kg-sound', soundOn ? '1' : '0'); paintSound(); });
+soundBtn.addEventListener('click', () => {
+  soundOn = !soundOn; localStorage.setItem('kg-sound', soundOn ? '1' : '0'); paintSound();
+  if (soundOn && !music.playing) music.start(); else music.setMuted(!soundOn);
+});
 paintSound();
+
+// ---- background music: an original city-pop loop, made live in the browser ----
+// Browsers only allow audio after a click or key press, so it starts on the first one.
+import { createMusic } from './music.js';
+const music = createMusic();
+const firstGesture = () => {
+  if (soundOn && !music.playing) music.start();
+  window.removeEventListener('pointerdown', firstGesture); window.removeEventListener('keydown', firstGesture);
+};
+window.addEventListener('pointerdown', firstGesture);
+window.addEventListener('keydown', firstGesture);
+document.addEventListener('visibilitychange', () => (document.hidden ? music.pause() : music.resume()));
 
 // ---- actions ----
 function openVlog() {
@@ -79,6 +94,7 @@ async function sitDown() {
   hero.classList.add('away');
   if (parlor) await parlor.sitDown();
   const { openPachinko } = await import('./pachinko.js');
+  music.duck(true);
   const host = $('#playHost');
   host.hidden = false;
   if (parlor) parlor.setActive(false);
@@ -97,6 +113,7 @@ async function sitDown() {
   busy = false;
 }
 async function standUp() {
+  music.duck(false);
   hero.classList.remove('away');
   if (parlor) { parlor.setActive(true); await parlor.standUp(); }
 }

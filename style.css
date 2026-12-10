@@ -46,6 +46,7 @@ button { font: inherit; }
 .btn:hover { filter: brightness(1.12); }
 .btn.ghost { background: transparent; color: var(--cream); box-shadow: 0 0 0 1px rgba(246,234,208,.4) inset; }
 .btn.ghost:hover { box-shadow: 0 0 0 1px var(--gold) inset; color: #fff; }
+.btn.big { font-size: 18px; padding: 12px 22px; }
 .btn.small { font-size: 13px; padding: 8px 12px; }
 .btn[aria-pressed="true"] { background: var(--gold); color: #1a1014; }
 
