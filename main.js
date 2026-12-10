@@ -31,13 +31,48 @@ const firstGesture = () => {
 };
 window.addEventListener('pointerdown', firstGesture);
 window.addEventListener('keydown', firstGesture);
-document.addEventListener('visibilitychange', () => (document.hidden ? music.pause() : music.resume()));
+document.addEventListener('visibilitychange', () => (document.hidden ? music.pause() : (!watching && soundOn && music.resume())));
 
 // ---- actions ----
 function openVlog() {
-  if (DEVLOG_URL) window.open(DEVLOG_URL, '_blank', 'noopener');
-  else toast('📺 The first dev vlog episode is coming soon. Check back here!');
+  if (!DEVLOG_URL) { toast('📺 The first dev vlog episode is coming soon. Check back here!'); return; }
+  if (parlor && !closeMachine) watchTV();
+  else window.open(DEVLOG_URL, '_blank', 'noopener');
 }
+
+// ---- the dev vlog plays on the CRT: the camera walks up to the TV and the playlist plays on its screen ----
+const tvOv = $('#tvOverlay'), tvFrame = $('#tvFrame');
+let watching = false;
+function placeTV() {
+  if (!watching || !parlor) return;
+  const r = parlor.tvScreenRect();
+  Object.assign(tvFrame.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+}
+async function watchTV() {
+  if (watching || busy) return;
+  watching = true; busy = true;
+  closeDialogs();
+  hero.classList.add('away');
+  music.pause();
+  if (location.hash !== '#vlog') history.pushState(null, '', '#vlog');
+  await parlor.watchTV();
+  const list = new URL(DEVLOG_URL).searchParams.get('list');
+  $('#ytLink').href = DEVLOG_URL;
+  tvFrame.innerHTML = `<iframe title="Kugishi dev vlog" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
+    src="https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&autoplay=1&rel=0&playsinline=1"></iframe>`;
+  tvOv.hidden = false; placeTV();
+  requestAnimationFrame(() => tvOv.classList.add('on'));
+  busy = false;
+}
+async function leaveTV() {
+  if (!watching) return;
+  watching = false;
+  tvOv.classList.remove('on'); tvOv.hidden = true; tvFrame.innerHTML = '';
+  if (location.hash === '#vlog') history.pushState(null, '', location.pathname + location.search);
+  if (soundOn) music.resume();
+  await standUp();
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && watching) leaveTV(); });
 function openGame() {
   const link = $('#gameLink');
   if (GAME_URL) { link.href = GAME_URL; link.hidden = false; $('#gameText').textContent = 'The browser demo of the real game runs right here, with nothing to download or install.'; }
@@ -51,6 +86,7 @@ document.addEventListener('click', (e) => {
     else if (act === 'game') { closeDialogs(); openGame(); }
     else if (act === 'play') sitDown();
     else if (act === 'guestbook') openGuestbook();
+    else if (act === 'leaveTV') leaveTV();
   }
   const o = e.target.closest('[data-open]');
   if (o) $('#' + o.dataset.open).showModal();
@@ -90,9 +126,10 @@ async function initParlor() {
   try {
     const { createParlor } = await import('./parlor.js');
     parlor = createParlor($('#parlor'), {
-      onMachine: sitDown,
-      onTV: openVlog,
-      onBoard: openGuestbook,
+      onMachine: () => { if (!watching) sitDown(); },
+      onTV: () => { if (!watching) openVlog(); },
+      onBoard: () => { if (!watching) openGuestbook(); },
+      onResize: () => placeTV(),
       labelBoard: $('#labelBoard'),
       onOtherMachine: () => toast('調整中: the kugishi is still tuning this one. Try Tsukikage, the glowing machine.'),
       labelMachine: $('#labelMachine'),
@@ -105,6 +142,7 @@ async function initParlor() {
   }
   loading?.classList.add('done');
   if (location.hash === '#play') sitDown();
+  else if (location.hash === '#vlog') openVlog();
 }
 
 // ---- sitting down at Tsukikage ----
@@ -140,7 +178,8 @@ async function standUp() {
 }
 window.addEventListener('popstate', () => {
   if (location.hash === '#play') sitDown();
-  else if (closeMachine) closeMachine();
+  else if (location.hash === '#vlog') openVlog();
+  else { if (closeMachine) closeMachine(); if (watching) leaveTV(); }
 });
 
 initParlor();

@@ -352,6 +352,28 @@ export function createParlor(container, hooks = {}) {
   }
   const look = new THREE.Vector3();
   let camMode = 'home', fly = null;
+  // looking straight at the CRT, close enough that the screen fills most of the view
+  const TVVIEW = { pos: new THREE.Vector3(), look: new THREE.Vector3() };
+  const SCREEN_W = 0.42, SCREEN_H = 0.33;
+  function computeTVView() {
+    tv.updateWorldMatrix(true, true);
+    const c = screen.getWorldPosition(new THREE.Vector3());
+    const n = new THREE.Vector3(0, 0, 1).transformDirection(screen.matrixWorld);
+    const vh = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const H = SCREEN_H * tv.scale.y, W = SCREEN_W * tv.scale.x;
+    const d = Math.max(H / (0.5 * vh), W / (0.86 * vh * camera.aspect));
+    TVVIEW.pos.copy(c).addScaledVector(n, d); TVVIEW.look.copy(c);
+  }
+  function tvScreenRect() {
+    const r = renderer.domElement.getBoundingClientRect();
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const v = screen.localToWorld(new THREE.Vector3(x * SCREEN_W / 2, y * SCREEN_H / 2, 0)).project(camera);
+      const px = r.left + (v.x + 1) / 2 * r.width, py = r.top + (1 - v.y) / 2 * r.height;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    }
+    return { left: x0, top: y0, width: x1 - x0, height: y1 - y0 };
+  }
 
   function resize() {
     const w = container.clientWidth, h = container.clientHeight;
@@ -360,8 +382,10 @@ export function createParlor(container, hooks = {}) {
     bloom.resolution.set(w / 2, h / 2);
     camera.aspect = w / h;
     frameHome();
-    if (camMode === 'home' && !fly) { camera.position.copy(HOME.pos); look.copy(HOME.look); }
     tv.lookAt(HOME.pos.x, tv.position.y - 0.25, HOME.pos.z);
+    if (camMode === 'home' && !fly) { camera.position.copy(HOME.pos); look.copy(HOME.look); }
+    if (camMode === 'tv' && !fly) { computeTVView(); camera.position.copy(TVVIEW.pos); look.copy(TVVIEW.look); }
+    hooks.onResize && hooks.onResize();
   }
   window.addEventListener('resize', resize);
   resize();
@@ -442,6 +466,8 @@ export function createParlor(container, hooks = {}) {
 
   return {
     async sitDown() { camMode = 'seat'; await flyTo(SEAT, 850); },
+    async watchTV() { camMode = 'tv'; computeTVView(); await flyTo(TVVIEW, 1000); },
+    tvScreenRect,
     async standUp() { camMode = 'home'; await flyTo(HOME, 700); },
     snapHome() { camMode = 'home'; fly = null; camera.position.copy(HOME.pos); look.copy(HOME.look); },
     setActive(v) { active = v; if (!v) { hover = null; placeLabels(); } },

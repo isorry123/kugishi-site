@@ -84,3 +84,11 @@ body.no3d .label3d { display: none; }
 .modal.wide { max-width: 720px; max-height: 86vh; overflow-y: auto; }
 .modal h2 .sub { font-size: .6em; color: var(--gold); letter-spacing: .08em; margin-left: 6px; }
 #giscus { min-height: 200px; }
+.tvov { position: fixed; inset: 0; z-index: 25; pointer-events: none; }
+.tvframe { position: fixed; overflow: hidden; border-radius: 6% / 8%; background: #000; pointer-events: auto; opacity: 0; transition: opacity .5s;
+  box-shadow: 0 0 40px rgba(140,200,255,.25), inset 0 0 30px rgba(0,0,0,.8); }
+.tvov.on .tvframe { opacity: 1; }
+.tvframe iframe { width: 100%; height: 100%; border: 0; display: block; }
+.tvframe::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: repeating-linear-gradient(rgba(0,0,0,.12) 0 1px, transparent 1px 3px); box-shadow: inset 0 0 50px rgba(0,0,0,.55); }
+.tvbar { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 8px; pointer-events: auto; }
