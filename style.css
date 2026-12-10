@@ -86,11 +86,14 @@ body.no3d .label3d { display: none; }
 .touchhint.gone { opacity: 0; height: 0; margin: 0; overflow: hidden; }
 @media (max-width: 640px) {
   .mobileonly { display: inline-block; }
+  .logo small { display: none; }
+  .topbar { gap: 5px; padding-left: 12px; padding-right: 10px; }
   .hero .touchhint { display: block; }
-  .hero.mini p:not(.touchhint) { display: none; }
-  .hero.mini h1 { font-size: 26px; }
-  .hero.mini h1 span { display: none; }
-  .hero.mini { padding: 10px 12px; }
+  .hero.mini { padding: 10px 14px; }
+  .hero.mini h1 { font-size: 24px; }
+  .hero.mini h1 span { margin-top: 4px; }
+  .hero.mini p:not(.touchhint) { font-size: 13px; line-height: 1.4; margin: 6px 0 8px; }
+  .hero.mini .btn.big { font-size: 15px; padding: 9px 14px; }
 }
 .modal.wide { max-width: 720px; max-height: 86vh; overflow-y: auto; }
 .modal h2 .sub { font-size: .6em; color: var(--gold); letter-spacing: .08em; margin-left: 6px; }
