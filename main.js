@@ -50,11 +50,30 @@ document.addEventListener('click', (e) => {
     if (act === 'vlog') openVlog();
     else if (act === 'game') { closeDialogs(); openGame(); }
     else if (act === 'play') sitDown();
+    else if (act === 'guestbook') openGuestbook();
   }
   const o = e.target.closest('[data-open]');
   if (o) $('#' + o.dataset.open).showModal();
 });
 const closeDialogs = () => document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+
+// ---- guestbook (Giscus: comments stored in the repo's GitHub Discussions) ----
+function openGuestbook() {
+  const box = $('#giscus');
+  if (!box.dataset.loaded) {
+    box.dataset.loaded = '1';
+    const sc = document.createElement('script');
+    Object.entries({
+      src: 'https://giscus.app/client.js', 'data-repo': 'isorry123/kugishi-site', 'data-repo-id': 'R_kgDOWOmufA',
+      'data-category': 'Announcements', 'data-category-id': 'DIC_kwDOWOmufM4DNKLv', 'data-mapping': 'specific',
+      'data-term': 'Guestbook', 'data-strict': '1', 'data-reactions-enabled': '1', 'data-emit-metadata': '0',
+      'data-input-position': 'top', 'data-theme': 'transparent_dark', 'data-lang': 'en', crossorigin: 'anonymous',
+    }).forEach(([k, v]) => sc.setAttribute(k, v));
+    sc.async = true;
+    box.appendChild(sc);
+  }
+  $('#guestbook').showModal();
+}
 
 // ---- the 3D parlor (falls back gracefully if WebGL or the CDN fails) ----
 let parlor = null;
@@ -73,6 +92,8 @@ async function initParlor() {
     parlor = createParlor($('#parlor'), {
       onMachine: sitDown,
       onTV: openVlog,
+      onBoard: openGuestbook,
+      labelBoard: $('#labelBoard'),
       onOtherMachine: () => toast('調整中: the kugishi is still tuning this one. Try Tsukikage, the glowing machine.'),
       labelMachine: $('#labelMachine'),
       labelTV: $('#labelTV'),

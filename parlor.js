@@ -285,120 +285,28 @@ export function createParlor(container, hooks = {}) {
     tvTex.needsUpdate = true;
   }
 
-  // ---------- patrons: a few regulars at their machines ----------
-  const UP = new THREE.Vector3(0, 1, 0);
-  function limb(parent, a, b, r, m) {
-    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), len = d.length();
-    const mesh = new THREE.Mesh(new THREE.CapsuleGeometry(r, Math.max(0.001, len - r * 2 * 0.2), 4, 10), m);
-    mesh.position.copy(A).add(B).multiplyScalar(0.5);
-    mesh.quaternion.setFromUnitVectors(UP, d.normalize());
-    parent.add(mesh); return mesh;
-  }
-  function ball(parent, r, pos, m, scale) {
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), m);
-    mesh.position.set(...pos); if (scale) mesh.scale.set(...scale); parent.add(mesh); return mesh;
-  }
-  const shirtTex = canvasTex(128, 128, (c) => {   // a loud 70s print
-    c.fillStyle = '#c8742c'; c.fillRect(0, 0, 128, 128);
-    for (let y = 0; y < 128; y += 32) for (let x = 0; x < 128; x += 32) {
-      c.fillStyle = '#f2d08a'; c.beginPath(); c.arc(x + 16, y + 16, 11, 0, 7); c.fill();
-      c.fillStyle = '#6b3a1c'; c.beginPath(); c.arc(x + 16, y + 16, 5, 0, 7); c.fill();
-      c.fillStyle = '#8f4a1f'; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill();
-    }
+  // ---------- dengonban: the station-style chalkboard guestbook in the aisle ----------
+  const chalkTex = canvasTex(256, 320, (c) => {
+    c.fillStyle = '#1f3a2c'; c.fillRect(0, 0, 256, 320);
+    for (let i = 0; i < 400; i++) { c.fillStyle = `rgba(255,255,255,${Math.random() * 0.04})`; c.fillRect(Math.random() * 256, Math.random() * 320, 6, 2); }
+    c.fillStyle = '#f4f1e6'; c.textAlign = 'center';
+    c.font = `46px ${JP}`; c.fillText('伝言板', 128, 64);
+    c.font = '22px "Zen Kaku Gothic New", sans-serif'; c.fillText('GUESTBOOK', 128, 98);
+    c.strokeStyle = 'rgba(244,241,230,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(40, 114); c.lineTo(216, 114); c.stroke();
+    c.font = 'italic 19px "Zen Kaku Gothic New", sans-serif'; c.textAlign = 'left';
+    ['Say hello,', 'share an idea,', 'report a bug.', 'Leave a message →'].forEach((l, i) => { c.fillStyle = i === 3 ? '#ffd36b' : 'rgba(244,241,230,.85)'; c.fillText(l, 30, 156 + i * 38); });
   });
-  shirtTex.wrapS = shirtTex.wrapT = THREE.RepeatWrapping; shirtTex.repeat.set(2, 2);
-  const paperTex = labelTex('競馬', '#2a2a2a', '#ece4cf', 128, 96, 44, 'RACING FORM');
-
-  function makePatron(style) {
-    const P = new THREE.Group();
-    const skin = mat(style === 'elder' ? 0xd9a882 : 0xe2b48c, { roughness: 0.6 });
-    const S = {
-      salaryman: { top: mat(0x2b2f3a, { roughness: 0.6 }), legs: mat(0x2b2f3a, { roughness: 0.6 }), shirt: mat(0xf2f0ea), hair: mat(0x111014, { roughness: 0.25 }), shoes: mat(0x111111, { roughness: 0.3 }) },
-      casual: { top: mat(0xffffff, { map: shirtTex }), legs: mat(0xb08a5a), shirt: mat(0xffffff, { map: shirtTex }), hair: mat(0x2a1a12, { roughness: 0.7 }), shoes: mat(0x4a2a18, { roughness: 0.4 }) },
-      elder: { top: mat(0xb8923a, { roughness: 0.9 }), legs: mat(0x6b6b70), shirt: mat(0xdfe6ee), hair: mat(0x9a9aa0, { roughness: 0.9 }), shoes: mat(0x2a1e16, { roughness: 0.5 }) },
-    }[style];
-    const flare = style === 'casual' ? 0.085 : 0.06;
-    // legs: thighs forward along +z, shins down; flared slacks for the 70s guy
-    for (const sx of [-0.1, 0.1]) {
-      limb(P, [sx, 0.72, -0.02], [sx * 1.1, 0.7, 0.4], 0.075, S.legs);
-      const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.06, flare, 0.62, 12), S.legs);
-      shin.position.set(sx * 1.1, 0.38, 0.44); P.add(shin);
-      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.24), S.shoes); shoe.position.set(sx * 1.1, 0.04, 0.5); P.add(shoe);
-    }
-    // torso, leaning in toward the machine
-    const torso = new THREE.Group(); torso.position.set(0, 0.74, 0); torso.rotation.x = 0.16; P.add(torso);
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.28, 6, 14), S.top); body.scale.set(1.3, 1, 0.82); body.position.y = 0.27; torso.add(body);
-    if (style === 'salaryman') {
-      const shirtV = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.24, 0.02), S.shirt); shirtV.position.set(0, 0.43, 0.13); shirtV.rotation.x = -0.08; torso.add(shirtV);
-      const tie = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.26, 0.015), mat(0x7a1420, { roughness: 0.4 })); tie.position.set(0, 0.4, 0.145); tie.rotation.x = -0.08; torso.add(tie);
-      for (const s2 of [-1, 1]) { const lap = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.2, 0.02), S.top); lap.position.set(s2 * 0.075, 0.45, 0.14); lap.rotation.set(-0.08, 0, s2 * 0.35); torso.add(lap); }
-    }
-    if (style === 'casual') {   // the big 70s collar
-      for (const s2 of [-1, 1]) { const col = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, 0.16), S.shirt); col.position.set(s2 * 0.1, 0.56, 0.08); col.rotation.set(0.5, s2 * 0.5, s2 * 0.5); torso.add(col); }
-      const chest = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.02), skin); chest.position.set(0, 0.5, 0.13); torso.add(chest);
-    }
-    if (style === 'elder') {
-      const collar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 0.02), S.shirt); collar.position.set(0, 0.54, 0.12); torso.add(collar);
-      for (let k = 0; k < 4; k++) ball(torso, 0.012, [0, 0.46 - k * 0.07, 0.14], mat(0x5a4020));
-    }
-    // neck + head
-    limb(torso, [0, 0.56, 0.02], [0, 0.66, 0.04], 0.045, skin);
-    const head = new THREE.Group(); head.position.set(0, 0.76, 0.05); torso.add(head);
-    ball(head, 0.1, [0, 0, 0], skin, [0.92, 1.08, 1]);
-    ball(head, 0.022, [0, -0.01, 0.1], skin);                      // nose
-    for (const s2 of [-1, 1]) ball(head, 0.025, [s2 * 0.095, 0, -0.005], skin, [0.5, 1, 0.8]); // ears
-    if (style === 'salaryman') {                                     // slicked side part + glasses
-      ball(head, 0.104, [0, 0.025, -0.008], S.hair, [0.95, 0.95, 1.02]).scale.y = 0.9;
-      const gl = mat(0x1a1a1a, { roughness: 0.3 });
-      for (const s2 of [-1, 1]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.005, 6, 16), gl); ring.position.set(s2 * 0.038, 0.01, 0.094); head.add(ring);
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.004, 0.1), gl); arm.position.set(s2 * 0.088, 0.015, 0.045); head.add(arm); }
-      const br = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.004, 0.004), gl); br.position.set(0, 0.015, 0.098); head.add(br);
-    }
-    if (style === 'casual') {                                        // shaggy hair, sideburns, flat cap
-      ball(head, 0.108, [0, 0.01, -0.02], S.hair, [1, 0.95, 1.05]);
-      for (const s2 of [-1, 1]) { const sb = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.07, 0.04), S.hair); sb.position.set(s2 * 0.09, -0.03, 0.03); head.add(sb); }
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.112, 0.05, 18), mat(0x5a4632, { roughness: 0.95 })); cap.position.set(0, 0.075, 0.0); cap.rotation.x = -0.15; head.add(cap);
-      const brim = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.012, 0.07), mat(0x5a4632, { roughness: 0.95 })); brim.position.set(0, 0.06, 0.11); brim.rotation.x = 0.15; head.add(brim);
-    }
-    if (style === 'elder') {                                         // bald on top, grey at the sides
-      ball(head, 0.103, [0, -0.02, -0.02], S.hair, [1.02, 0.7, 1.02]);
-      ball(head, 0.096, [0, 0.008, 0.004], skin, [0.95, 1.05, 0.98]);
-    }
-    // arms: right hand on the handle, left on the tray or holding the paper
-    const shoulderY = 0.52;
-    limb(torso, [0.2, shoulderY, 0], [0.22, 0.3, 0.16], 0.055, S.top);
-    const fore = new THREE.Group(); fore.position.set(0.22, 0.3, 0.16); torso.add(fore);
-    limb(fore, [0, 0, 0], [0.02, 0.04, 0.3], 0.045, S.top);
-    const hand = ball(fore, 0.04, [0.02, 0.05, 0.33], skin);
-    limb(torso, [-0.2, shoulderY, 0], [-0.2, 0.3, 0.14], 0.055, S.top);
-    limb(torso, [-0.2, 0.3, 0.14], [-0.1, 0.2, 0.36], 0.045, S.top);
-    ball(torso, 0.04, [-0.09, 0.2, 0.39], skin);
-    if (style === 'elder') {
-      const paper = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.012, 0.16), mat(0xffffff, { map: paperTex })); paper.position.set(-0.05, 0.84, 0.22); paper.rotation.set(0.1, 0.3, 0); P.add(paper);
-    }
-    P.userData = { head, fore, hand, torso, ph: Math.random() * 6 };
-    return P;
-  }
-  const patrons = [
-    ['salaryman', 1, 0.8],
-    ['casual', -1, 1.6],
-    ['elder', 1, -1.6],
-  ].map(([style, sx, z]) => {
-    const p = makePatron(style);
-    p.position.set(sx * 0.7, 0, z);
-    p.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2;
-    scene.add(p);
-    return p;
-  });
-  animated.push((t) => {
-    for (const p of patrons) {
-      const u = p.userData;
-      u.head.rotation.x = Math.sin(t * 1.7 + u.ph) * 0.06 + (Math.sin(t * 0.23 + u.ph) > 0.92 ? 0.25 : 0);  // nods, the odd look down at the tray
-      u.head.rotation.y = Math.sin(t * 0.4 + u.ph) * 0.12;
-      u.fore.rotation.z = Math.sin(t * 2.6 + u.ph) * 0.05;                                             // working the handle
-      u.torso.rotation.x = 0.16 + Math.sin(t * 0.5 + u.ph) * 0.025;
-    }
-  });
+  const board = new THREE.Group();
+  const frameM = mat(0x8a5a32, { roughness: 0.6 });
+  const slate = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.7, 0.025), new THREE.MeshStandardMaterial({ map: chalkTex, roughness: 0.95, emissive: 0xffffff, emissiveMap: chalkTex, emissiveIntensity: 0.12 }));
+  slate.position.y = 1.0; board.add(slate);
+  for (const [w, h, x, y] of [[0.62, 0.04, 0, 1.36], [0.62, 0.04, 0, 0.64], [0.04, 0.76, 0.3, 1.0], [0.04, 0.76, -0.3, 1.0]]) { const f = box(w, h, 0.04, frameM); f.position.set(x, y, 0); board.add(f); }
+  for (const sx of [-0.26, 0.26]) { const leg = box(0.035, 0.66, 0.035, frameM); leg.position.set(sx, 0.31, -0.06); leg.rotation.x = 0.12; board.add(leg); }
+  const ledge = box(0.56, 0.02, 0.06, frameM); ledge.position.set(0, 0.63, 0.03); board.add(ledge);
+  const chalk = box(0.06, 0.012, 0.012, mat(0xffffff)); chalk.position.set(0.12, 0.645, 0.04); board.add(chalk);
+  board.position.set(-0.6, 0, 2.0); board.rotation.y = 0.35; board.scale.setScalar(0.88);
+  board.traverse(o => { if (o.isMesh) o.userData.kind = 'board'; });
+  pickables.push(board); scene.add(board);
 
   // ---------- haze: slow drifting smoke under the lights ----------
   const smokeTex = canvasTex(128, 128, (c) => {
@@ -487,12 +395,14 @@ export function createParlor(container, hooks = {}) {
     if (k === 'tsukikage') hooks.onMachine && hooks.onMachine();
     else if (k === 'tv') hooks.onTV && hooks.onTV();
     else if (k === 'other') hooks.onOtherMachine && hooks.onOtherMachine();
+    else if (k === 'board') hooks.onBoard && hooks.onBoard();
   });
 
   // ---------- floating labels ----------
   const labels = [
     { el: hooks.labelMachine, anchor: () => tsukikage.localToWorld(new THREE.Vector3(0, 1.95, 0.1)) },
     { el: hooks.labelTV, anchor: () => tv.localToWorld(new THREE.Vector3(0, -0.3, 0.2)) },
+    { el: hooks.labelBoard, anchor: () => board.localToWorld(new THREE.Vector3(0, 1.42, 0)) },
   ];
   const tmp = new THREE.Vector3();
   function placeLabels() {

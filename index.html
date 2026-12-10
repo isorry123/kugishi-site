@@ -31,6 +31,7 @@
   <a class="logo" href="#" aria-label="Kugishi home">釘師 <small>KUGISHI</small></a>
   <button class="navbtn" data-open="about">About</button>
   <button class="navbtn" data-action="vlog">Dev vlog</button>
+  <button class="navbtn" data-action="guestbook">Guestbook</button>
   <button class="navbtn hot" data-action="game">Play Kugishi</button>
   <button class="navbtn icon" id="soundBtn" aria-label="Toggle sound" title="Sound">🔊</button>
 </header>
@@ -40,6 +41,7 @@
 
 <div class="label3d" id="labelMachine">月影 Tsukikage · <b>sit down &amp; play</b></div>
 <div class="label3d below" id="labelTV">📺 Dev vlog</div>
+<div class="label3d" id="labelBoard">📝 Guestbook</div>
 
 <section class="hero" id="hero">
   <h1>Kugishi<span>YAKUZA TYCOON</span></h1>
@@ -49,7 +51,7 @@
     <button class="btn ghost" data-action="vlog">Dev vlog</button>
     <button class="btn ghost small" data-action="play">Try Tsukikage</button>
   </div>
-  <p class="hint">Click the glowing machine to play. The TV has the dev vlog.</p>
+  <p class="hint">Click the glowing machine to play. The TV has the dev vlog, and the chalkboard is the guestbook.</p>
 </section>
 
 <div id="playHost" class="playhost" hidden></div>
@@ -74,6 +76,13 @@
     <button class="btn small ghost" data-action="vlog">Dev vlog</button>
     <a class="btn small ghost" href="https://github.com/isorry123/kugishi-site" target="_blank" rel="noopener">GitHub</a>
   </div>
+</dialog>
+
+<dialog id="guestbook" class="modal wide">
+  <form method="dialog"><button class="x" aria-label="Close">✕</button></form>
+  <h2>伝言板 <span class="sub">Guestbook</span></h2>
+  <p>Leave a note for the parlor: what you think of the game, what you'd like to see, or just say hello. Posting needs a free GitHub account; messages live on the site's <a href="https://github.com/isorry123/kugishi-site/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.</p>
+  <div id="giscus"></div>
 </dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
