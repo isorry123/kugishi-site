@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kugishi: Yakuza Tycoon</title>
+<meta name="description" content="Kugishi: Yakuza Tycoon is a pachinko parlor tycoon set in 1970s Japan. Run the floor by day, the family by night, and rise to Oyabun. Play a pachinko machine right here.">
+<meta name="theme-color" content="#120a14">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kugishi.com/">
+<meta property="og:title" content="Kugishi: Yakuza Tycoon">
+<meta property="og:description" content="A pachinko parlor tycoon set in 1970s Japan. Step onto the parlor floor and play a machine.">
+<meta property="og:image" content="https://kugishi.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<a class="skip" href="#play">Skip to the pachinko demo</a>
+
+<header class="topbar">
+  <a class="logo" href="#" aria-label="Kugishi home">釘師 <small>KUGISHI</small></a>
+  <button class="navbtn" data-open="about">About</button>
+  <button class="navbtn" data-action="vlog">Dev vlog</button>
+  <button class="navbtn hot" data-action="game">Play the game</button>
+  <button class="navbtn icon" id="soundBtn" aria-label="Toggle sound" title="Sound">🔊</button>
+</header>
+
+<div id="parlor" aria-hidden="true"></div>
+<div id="loading" class="loading"><span>開店準備中…</span><small>Opening the shutters</small></div>
+
+<div class="label3d" id="labelMachine">月影 Tsukikage · <b>sit down &amp; play</b></div>
+<div class="label3d below" id="labelTV">📺 Dev vlog</div>
+
+<section class="hero" id="hero">
+  <h1>Kugishi<span>YAKUZA TYCOON</span></h1>
+  <p>A pachinko parlor tycoon set in 1970s Japan. Run the floor by day, the Mizuno family by night, and climb all the way to Oyabun.</p>
+  <div class="cta">
+    <button class="btn" data-action="play">Play Tsukikage</button>
+    <button class="btn ghost" data-action="game">Play the game</button>
+    <button class="btn ghost" data-action="vlog">Dev vlog</button>
+  </div>
+  <p class="hint">Click the glowing machine to play. The TV has the dev vlog.</p>
+</section>
+
+<div id="playHost" class="playhost" hidden></div>
+
+<dialog id="about" class="modal">
+  <form method="dialog"><button class="x" aria-label="Close">✕</button></form>
+  <h2>About the game</h2>
+  <p><b>Kugishi: Yakuza Tycoon</b> is a pachinko parlor tycoon set in 1970s Japan, at the height of the boom. By day you run the floor: place machines, tune the nails, collect from the tills and buy upgrades. By night you sit in the back office as the newest head of the Mizuno family.</p>
+  <p>The story moves forward one day at a time. Throw a festival for the neighbourhood or lean on the shopkeepers for tribute. The Mizuno family can be loved or feared, and both paths have real costs. The goal is to rise to Oyabun.</p>
+  <p><b>What's a kugishi?</b> The nail master: the craftsman who bends a machine's pins each night to decide how generously it pays.</p>
+  <p>Built in Unity, in the open, by one developer. Follow along on the dev vlog.</p>
+  <div class="row"><button class="btn small" data-action="game">Play the game</button><button class="btn small ghost" data-action="vlog">Dev vlog</button></div>
+</dialog>
+
+<dialog id="gameDlg" class="modal">
+  <form method="dialog"><button class="x" aria-label="Close">✕</button></form>
+  <h2>Play the game</h2>
+  <p id="gameText">A browser demo of the real game is on its way. It will run right here on kugishi.com, with nothing to download or install.</p>
+  <p>Want to know when it lands? Watch the dev vlog, or star the site's GitHub page for release notes.</p>
+  <div class="row">
+    <a class="btn small" id="gameLink" href="#" hidden>Launch the demo</a>
+    <button class="btn small ghost" data-action="vlog">Dev vlog</button>
+    <a class="btn small ghost" href="https://github.com/isorry123/kugishi-site" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</dialog>
+
+<dialog id="reward" class="modal reward">
+  <form method="dialog"><button class="x" aria-label="Close">✕</button></form>
+  <p class="kicker">大当たり · JACKPOT</p>
+  <h2>Welcome to the regulars' club</h2>
+  <p id="rewardText">Tsukikage paid out. Here's your membership card and a wallpaper for the road.</p>
+  <img id="cardImg" alt="Kugishi regulars club membership card">
+  <div class="row">
+    <button class="btn small ghost" id="saveCard">Save card</button>
+    <button class="btn small ghost" id="saveWall">Download wallpaper</button>
+  </div>
+  <div class="bigcta">
+    <p>Liked that? There's a whole parlor to run.</p>
+    <button class="btn" data-action="game">Play the full game</button>
+    <button class="btn ghost" data-action="vlog">Watch the dev vlog</button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<noscript><div class="noscript">Kugishi: Yakuza Tycoon. Turn on JavaScript to step onto the parlor floor and play.</div></noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>
