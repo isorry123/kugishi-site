@@ -475,6 +475,7 @@ export function openPachinko({ host, sound = false, onJackpot = () => {}, onFeve
     ox = (w - W * scale) / 2; oy = top + Math.max(0, (h - top - bottom - H * scale) / 2);
     paintStatic();
     paintBall();
+    resetPile();
   }
 
   function paintBall() {
@@ -859,7 +860,7 @@ export function openPachinko({ host, sound = false, onJackpot = () => {}, onFeve
       case 'reelstop': audio.tick(); break;
       case 'reach': audio.reach(); break;
       case 'jackpot': {
-        audio.jackpot(); shake = 1;
+        audio.jackpot(); shake = 1; spillQueue += 60;
         const r = onJackpot();
         toast(r
           ? `<b>Quest complete</b><span>${r.title}</span><small>+${r.xp} XP${r.rank ? ` &middot; promoted to ${r.rank}` : ''}</small>`
@@ -911,6 +912,56 @@ export function openPachinko({ host, sound = false, onJackpot = () => {}, onFeve
   });
   on(window, 'resize', resize);
 
+  /* ---- Overflow: during a jackpot the winnings spill out of the tray and heap up on the floor ---- */
+  const spill = [], pile = document.createElement('canvas'), pg2 = pile.getContext('2d');
+  let spillQueue = 0, spillT = 0, heap = null, lastCredits = m.credits;
+  const HEAP_BIN = 4;
+  function resetPile() {
+    pile.width = cv.width; pile.height = cv.height;
+    heap = new Float32Array(Math.ceil(el.clientWidth / HEAP_BIN) + 1);
+    spill.length = 0;
+  }
+  function updateSpill(dt) {
+    const gained = m.credits - lastCredits; lastCredits = m.credits;
+    if (m.fever && gained > 0) spillQueue += gained;
+    const r = BALL * scale, w = el.clientWidth, h = el.clientHeight, maxHeap = h * 0.3;
+    spillT -= dt;
+    while (spillQueue > 0 && spillT <= 0 && spill.length < 400) {
+      spillQueue--; spillT += 0.018;
+      const lx = 52 + Math.random() * 230, ly = 520 + Math.random() * 20;
+      spill.push({ x: ox + lx * scale, y: oy + ly * scale, vx: (Math.random() - 0.5) * 560, vy: -160 - Math.random() * 260 });
+    }
+    if (spillT < 0) spillT = 0;
+    for (let i = spill.length - 1; i >= 0; i--) {
+      const b = spill[i];
+      b.vy += 1500 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.x < r) { b.x = r; b.vx = Math.abs(b.vx) * 0.5; }
+      if (b.x > w - r) { b.x = w - r; b.vx = -Math.abs(b.vx) * 0.5; }
+      let k = Math.max(0, Math.min(heap.length - 1, Math.round(b.x / HEAP_BIN)));
+      if (b.y + r < h - heap[k]) continue;
+      // roll downhill a little before settling, so the balls form a heap
+      for (let n = 0; n < 40; n++) {
+        const lft = k > 0 ? heap[k - 1] : 1e9, rgt = k < heap.length - 1 ? heap[k + 1] : 1e9;
+        if (lft < heap[k] - r * 0.45 && lft <= rgt) k--; else if (rgt < heap[k] - r * 0.45) k++; else break;
+      }
+      const x = k * HEAP_BIN + (Math.random() - 0.5) * 2, y = h - heap[k] - r;
+      if (heap[k] < maxHeap) {
+        for (let j = -2; j <= 2; j++) if (heap[k + j] !== undefined) heap[k + j] = Math.max(heap[k + j], heap[k] + (j === 0 ? r * 0.9 : r * 0.9 - Math.abs(j) * 1.5));
+        pg2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        pg2.drawImage(ballSprite, x - r, y - r, r * 2, r * 2);
+      }
+      if (Math.random() < 0.25) audio.ping?.(0.3);
+      spill.splice(i, 1);
+    }
+  }
+  function drawSpill() {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(pile, 0, 0);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const r = BALL * scale;
+    for (const b of spill) g.drawImage(ballSprite, b.x - r, b.y - r, r * 2, r * 2);
+  }
+
   /* ---- Loop ---- */
   let raf = 0, last = performance.now(), t = 0, closed = false;
   function frame(now) {
@@ -923,6 +974,8 @@ export function openPachinko({ host, sound = false, onJackpot = () => {}, onFeve
     shake = Math.max(0, shake - dt * 1.5);
     buyEl.hidden = !(m.credits <= 0 && m.balls.length === 0 && !m.fever);
     draw(t, dt);
+    updateSpill(dt);
+    drawSpill();
   }
   on(document, 'visibilitychange', () => {
     if (document.hidden) { cancelAnimationFrame(raf); raf = 0; holding = keyHold = false; sync(); }
