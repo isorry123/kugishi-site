@@ -109,7 +109,7 @@ export function createParlor(container, hooks = {}) {
   const machinePositions = [];
 
   function buildIsland(sx) {
-    const faceX = 1.25 * sx, cx = faceX + 0.6 * sx, len = 16, cz = -5;
+    const faceX = 1.25 * sx, cx = faceX + 0.6 * sx, len = 16.8, cz = -4.6;   // runs to z 3.8, leaving a blank end panel
     const base = box(1.2, 0.82, len, mat(0x5a3420)); base.position.set(cx, 0.41, cz); scene.add(base);
     const lip = box(1.26, 0.04, len, mat(0xe9dcc0)); lip.position.set(cx, 0.84, cz); scene.add(lip);
     const back = box(1.2, 1.0, len, mat(0x24161f)); back.position.set(cx, 1.34, cz); scene.add(back);
@@ -301,10 +301,9 @@ export function createParlor(container, hooks = {}) {
   const slate = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.7, 0.025), new THREE.MeshStandardMaterial({ map: chalkTex, roughness: 0.95, emissive: 0xffffff, emissiveMap: chalkTex, emissiveIntensity: 0.12 }));
   slate.position.y = 1.0; board.add(slate);
   for (const [w, h, x, y] of [[0.62, 0.04, 0, 1.36], [0.62, 0.04, 0, 0.64], [0.04, 0.76, 0.3, 1.0], [0.04, 0.76, -0.3, 1.0]]) { const f = box(w, h, 0.04, frameM); f.position.set(x, y, 0); board.add(f); }
-  for (const sx of [-0.26, 0.26]) { const leg = box(0.035, 0.66, 0.035, frameM); leg.position.set(sx, 0.31, -0.06); leg.rotation.x = 0.12; board.add(leg); }
   const ledge = box(0.56, 0.02, 0.06, frameM); ledge.position.set(0, 0.63, 0.03); board.add(ledge);
   const chalk = box(0.06, 0.012, 0.012, mat(0xffffff)); chalk.position.set(0.12, 0.645, 0.04); board.add(chalk);
-  board.position.set(-0.6, 0, 2.0); board.rotation.y = 0.35; board.scale.setScalar(0.88);
+  board.position.set(1.235, 0.42, 3.15); board.rotation.y = -Math.PI / 2; board.scale.setScalar(0.95);   // hung on the blank panel at the end of the right-hand row
   board.traverse(o => { if (o.isMesh) o.userData.kind = 'board'; });
   pickables.push(board); scene.add(board);
 
