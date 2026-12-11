@@ -56,6 +56,7 @@
     <button class="btn ghost small" data-action="play">Try Tsukikage</button>
   </div>
   <p class="hint">Click the glowing machine to play. The TV has the dev vlog, and the chalkboard is the guestbook. Drag to look around.</p>
+  <div class="visitors" id="visitors" hidden aria-live="off"><span class="vlabel">入場者 <small>VISITORS</small></span><span class="flip" id="visitorDigits" role="img"></span></div>
   <p class="touchhint" id="swipeHint">👆 Swipe to look around. Tap the TV for the dev vlog, the chalkboard for the guestbook.</p>
 </section>
 
@@ -102,5 +103,6 @@
 
 <noscript><div class="noscript">Kugishi: Yakuza Tycoon. Turn on JavaScript to step onto the parlor floor and play.</div></noscript>
 <script type="module" src="main.js"></script>
+<script defer src="counter.js"></script>
 </body>
 </html>
