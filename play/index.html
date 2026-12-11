@@ -24,6 +24,8 @@
     text-decoration: none; box-shadow: 0 0 0 2px #f2c14e inset; }
   [hidden] { display: none !important; }
 </style>
+<!-- Visitor counts: GoatCounter (no cookies, no personal data). Dashboard: https://kugishi.goatcounter.com -->
+<script data-goatcounter="https://kugishi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <canvas id="unity-canvas" tabindex="-1"></canvas>
@@ -52,10 +54,18 @@
   const touchOnly = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
     (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) ||
     (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches);
-  const fail = (msg) => { $('#loading').hidden = true; $('#failed').hidden = false; if (msg) console.error(msg); };
+  // Demo funnel events for GoatCounter. Fires once the counter script is ready; does nothing if it's blocked.
+  const track = (name) => {
+    const go = () => window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: name, event: true });
+    if (window.goatcounter && window.goatcounter.count) go();
+    else addEventListener('load', () => setTimeout(go, 0), { once: true });
+  };
+  let failed = false;
+  const fail = (msg) => { $('#loading').hidden = true; $('#failed').hidden = false; if (msg) console.error(msg); if (!failed) { failed = true; track('demo-failed'); } };
 
   if (touchOnly && !new URLSearchParams(location.search).has('anyway')) {
     $('#loading').hidden = true; $('#mobile').hidden = false;
+    track('demo-mobile-blocked');
   } else {
     const buildUrl = 'Build';
     const config = {
@@ -78,6 +88,7 @@
           $('#loading').hidden = true;
           document.body.classList.add('playing');
           $('#unity-canvas').focus();
+          track('demo-loaded');
           const fs = $('#fs'); fs.hidden = false; fs.onclick = () => unity.SetFullscreen(1);
         })
         .catch(fail);
