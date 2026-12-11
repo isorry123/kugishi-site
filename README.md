@@ -10,3 +10,9 @@ Landing page for **Kugishi: Yakuza Tycoon**, a pachinko parlor tycoon set in 197
 Links to fill in live at the top of `main.js` (`DEVLOG_URL`, `GAME_URL`).
 
 Run locally with any static server, for example `python -m http.server`, then open http://localhost:8000.
+
+## Visitor analytics
+
+Page views are counted with [GoatCounter](https://www.goatcounter.com) (free, open source, no cookies, no personal data, so no cookie banner is needed). The snippet sits at the end of `<head>` in `index.html`, `play/index.html` and `404.html`; add it to any new page. The dashboard is at https://kugishi.goatcounter.com.
+
+`play/index.html` also sends three events, so the dashboard shows how far visitors get with the demo: `demo-loaded`, `demo-failed` and `demo-mobile-blocked`. If a new WebGL build ever replaces `play/index.html`, copy the snippet and the `track(...)` calls back in.
