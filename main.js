@@ -129,6 +129,7 @@ async function initParlor() {
       onTV: () => { if (!watching) openVlog(); },
       onBoard: () => { if (!watching) openGuestbook(); },
       onResize: () => placeTV(),
+      onTinkle: () => music.tinkle(),
       onLook: () => { hero.classList.add('mini'); $('#swipeHint')?.classList.add('gone'); },
       labelBoard: $('#labelBoard'),
       onOtherMachine: () => toast('調整中: the kugishi is still tuning this one. Try the Golden Dragon, the glowing machine.'),

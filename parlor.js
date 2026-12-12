@@ -1,9 +1,12 @@
-// The 3D parlor floor (three.js). Everything is procedural: no models or image files to load.
+// The 3D parlor floor (three.js). The room is procedural; the machines are the game's own cabinet models
+// (cabinets.js), with the old box machines as the fallback if the models can't load.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { placeCabinets } from './cabinets.js';
 
 const JP = '"Dela Gothic One", "Hiragino Sans", "Yu Gothic", sans-serif';
 
@@ -135,6 +138,8 @@ export function createParlor(container, hooks = {}) {
       const m = buildMachine(special ? null : BOARDS[(i * 2 + (sx > 0 ? 0 : 3)) % BOARDS.length], special, (i + (sx > 0 ? 0 : 1)) % 3 === 0);
       m.position.set(faceX, 0, z); m.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2;
       scene.add(m);
+      m.userData.dress = special ? 'golden-dragon' : (sx < 0 && i === 2) ? 'neon-tiger' : (sx > 0 && i === 5) ? 'galaxy-ronin' : null;
+      m.userData.special = special; m.userData.tex = special ? dragonTex : boardTexture(BOARDS[(i * 2 + (sx > 0 ? 0 : 3)) % BOARDS.length]);
       machinePositions.push(m);
       // stool
       const stool = new THREE.Group();
@@ -178,15 +183,17 @@ export function createParlor(container, hooks = {}) {
     c.fillStyle = '#140806'; c.fillRect(0, 0, 256, 300);
     const arch = () => { c.beginPath(); c.moveTo(12, 292); c.lineTo(12, 132); c.arc(128, 132, 116, Math.PI, Math.PI * 2); c.lineTo(244, 292); c.closePath(); };
     c.save(); arch(); c.clip();
-    const g = c.createRadialGradient(128, 120, 10, 128, 170, 220); g.addColorStop(0, '#8a1a12'); g.addColorStop(0.6, '#3c0a08'); g.addColorStop(1, '#160404');
-    c.fillStyle = g; c.fillRect(0, 0, 256, 300);
+        c.fillStyle = '#a01a12'; c.fillRect(0, 0, 256, 300);
+    // the board's own art: a gold sunburst on red lacquer
+    c.fillStyle = 'rgba(255,209,77,.2)';
+    for (let k = 0; k < 16; k++) { const a0 = k * Math.PI / 8; c.beginPath(); c.moveTo(128, 110); c.arc(128, 110, 300, a0, a0 + Math.PI / 16); c.closePath(); c.fill(); }
     // the dragon's coil up the left side
     for (let i = 0; i <= 80; i++) {
       const t = i / 80, x = 40 + 30 * Math.sin(t * 7) * (1 - t * 0.4) + t * 50, y = 280 - t * 200, r = 4 + 6 * Math.sin(Math.PI * t);
       c.fillStyle = 'rgba(255,214,120,.38)'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
     }
     c.shadowColor = '#ffd94d'; c.shadowBlur = 16; c.fillStyle = '#e8b84a'; c.fillRect(90, 52, 76, 32); c.shadowBlur = 0;
-    c.fillStyle = '#fffaf0'; c.fillRect(94, 56, 68, 24); c.fillStyle = '#e8303a'; c.font = `bold 20px ${JP}`; c.textAlign = 'center'; c.fillText('7 7 7', 128, 75);
+    c.fillStyle = '#fffaf0'; c.fillRect(94, 56, 68, 24); c.fillStyle = '#e8303a'; c.font = `bold 20px ${JP}`; c.textAlign = 'center'; c.fillText('3 8 5', 128, 75);
     c.fillStyle = '#e8c45a';
     for (let y = 100; y < 250; y += 18) for (let x = 24 + ((y / 18) % 2) * 10; x < 222; x += 20) {
       if (Math.abs(x - 64) < 14 && Math.abs(y - 140) < 16 || Math.abs(x - 192) < 14 && Math.abs(y - 140) < 16) continue;
@@ -202,7 +209,14 @@ export function createParlor(container, hooks = {}) {
     c.fillStyle = '#ffe6b0'; c.font = `22px ${JP}`; c.textAlign = 'center'; c.fillText('金龍', 128, 26);
   });
 
-  let dragon = null, dragonFrameMat = null;
+  let dragon = null, dragonFrameMat = null, labelAt = new THREE.Vector3(0, 1.95, 0.1);
+  function glowFrame(g, fw, fh, cy, z) {
+    const th = 0.025, parts = [];
+    for (const [w, h, x, y] of [[fw, th, 0, fh / 2], [fw, th, 0, -fh / 2], [th, fh, fw / 2, 0], [th, fh, -fw / 2, 0]]) {
+      const f = box(w, h, 0.02, dragonFrameMat); f.position.set(x, cy + y, z); f.userData.kind = 'dragon'; g.add(f); parts.push(f);
+    }
+    return parts;
+  }
   function buildMachine(board, special, tuning) {
     const g = new THREE.Group();
     const cab = box(0.66, 0.98, 0.1, mat(special ? 0x2a0e0a : 0x5b3a26, { roughness: 0.5 })); cab.position.set(0, 1.32, 0.05);
@@ -215,21 +229,19 @@ export function createParlor(container, hooks = {}) {
     const tray = box(0.52, 0.09, 0.14, chrome); tray.position.set(0, 0.98, 0.14);
     const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.06, 16), chrome); handle.rotation.x = Math.PI / 2; handle.position.set(0.21, 0.89, 0.12);
     g.add(cab, bezel, face, lamp, tray, handle);
+    g.userData.old = [bezel, face, lamp, tray, handle]; g.userData.proxy = cab;
     if (!special) {
       const ph = Math.random() * 6;
       animated.push((t) => { lampMat.emissiveIntensity = 1.2 + 0.8 * Math.max(0, Math.sin(t * 2 + ph)); });
       if (tuning) {
         const card = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.11), new THREE.MeshStandardMaterial({ map: tuningTex, roughness: 0.9 }));
-        card.position.set(0, 1.25, 0.125); card.rotation.z = 0.08; g.add(card);
+        card.position.set(0, 1.25, 0.125); card.rotation.z = 0.08; g.add(card); g.userData.card = card;
       }
       g.traverse(o => { if (o.isMesh) o.userData.kind = 'other'; });
       pickables.push(g);
     } else {
       dragonFrameMat = glow(0xffb02e, 2.5);
-      const fw = 0.72, fh = 1.04, th = 0.025;
-      for (const [w, h, x, y] of [[fw, th, 0, fh / 2], [fw, th, 0, -fh / 2], [th, fh, fw / 2, 0], [th, fh, -fw / 2, 0]]) {
-        const f = box(w, h, 0.02, dragonFrameMat); f.position.set(x, 1.32 + y, 0.11); g.add(f);
-      }
+      g.userData.frame = glowFrame(g, 0.72, 1.04, 1.32, 0.11);
       const pl = new THREE.PointLight(0xffb02e, 0.5, 1.6, 2); pl.position.set(0, 1.4, 0.5); g.add(pl);
       animated.push((t) => { dragonFrameMat.emissiveIntensity = (hover === 'dragon' ? 3.5 : 1.6) + Math.sin(t * 3) * 0.6; lampMat.emissiveIntensity = 2.5 + Math.sin(t * 6) * 1.2; });
       g.traverse(o => { if (o.isMesh) o.userData.kind = 'dragon'; });
@@ -240,6 +252,34 @@ export function createParlor(container, hooks = {}) {
   }
 
   for (const side of [1, -1]) buildIsland(side);
+
+  // The game's cabinets take the boxes' places once they've loaded. They stand on a low plinth so the glass
+  // sits at a seated player's eye level, the way a real row does.
+  const LIFT = 0.25;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const cabinetEnv = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;   // reflections for the cabinets only
+  pmrem.dispose();
+  const lift = new THREE.Matrix4().makeTranslation(0, LIFT, 0);
+  for (const m of machinePositions) m.updateMatrix();
+  placeCabinets(scene, machinePositions.map((m) => ({
+    matrix: m.matrix.clone().multiply(lift), dress: m.userData.dress, boardTex: m.userData.tex, special: m.userData.special, near: m.position.z > -1,
+  })), { envMap: cabinetEnv }).then((cabs) => {
+    const bb = cabs.boardBox, h = bb.top + LIFT;
+    for (const m of machinePositions) {
+      for (const o of m.userData.old) o.visible = false;
+      // The old cabinet box stays on as an unseen click target the size of the new one.
+      const p = m.userData.proxy; p.geometry.dispose(); p.geometry = new THREE.BoxGeometry(bb.width, h, bb.front); p.position.set(0, h / 2, bb.front / 2); p.visible = false;
+      if (m.userData.card) m.userData.card.position.set(0.02, LIFT + bb.y0 + 0.17, bb.z + 0.012);
+    }
+    for (const f of dragon.userData.frame) dragon.remove(f);
+    glowFrame(dragon, bb.width + 0.04, h + 0.04, h / 2, 0.012);
+    labelAt.set(0, h + 0.36, 0.15);
+    SEAT.pos.set(0.3, LIFT + (bb.y0 + bb.y1) / 2 + 0.05, 1.6); SEAT.look.set(1.25, LIFT + (bb.y0 + bb.y1) / 2, 1.6);
+    for (const sx of [1, -1]) { const pl = box(0.3, LIFT, 16, mat(0x1c1210, { roughness: 0.6 })); pl.position.set(1.25 * sx - 0.14 * sx, LIFT / 2, -5); scene.add(pl); }
+    let last = 0;
+    animated.push((t) => { cabs.update(t - last); last = t; });
+    if (hooks.onTinkle) cabs.onNail.push(hooks.onTinkle);
+  }).catch((err) => console.warn('Cabinet models unavailable, keeping the simple machines:', err));
 
   // ---------- the old CRT TV (dev vlog) ----------
   const tvCanvas = document.createElement('canvas'); tvCanvas.width = 256; tvCanvas.height = 192;
@@ -471,7 +511,7 @@ export function createParlor(container, hooks = {}) {
 
   // ---------- floating labels ----------
   const labels = [
-    { el: hooks.labelMachine, anchor: () => dragon.localToWorld(new THREE.Vector3(0, 1.95, 0.1)) },
+    { el: hooks.labelMachine, anchor: () => dragon.localToWorld(labelAt.clone()) },
     { el: hooks.labelTV, anchor: () => tv.localToWorld(new THREE.Vector3(0, -0.3, 0.2)) },
     { el: hooks.labelBoard, anchor: () => board.localToWorld(new THREE.Vector3(0, 1.42, 0)) },
   ];
