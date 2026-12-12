@@ -19,7 +19,7 @@ const BASS = [[0, 0], [3, 12], [6, 7], [8, 0], [10, 12], [11, 10], [14, 7]];
 export function createMusic() {
   let ctx = null, master = null, verbSend = null, delaySend = null;
   let timer = 0, step = 0, nextTime = 0, playing = false, level = 0.32, muted = false;
-  let lead = [];
+  let lead = [], lastTink = 0;
 
   function init() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -148,6 +148,15 @@ export function createMusic() {
     duck(v) { level = v ? 0.1 : 0.32; fadeTo(level, 0.8); },
     pause() { if (ctx && ctx.state === 'running') ctx.suspend(); },
     resume() { if (ctx && playing) ctx.resume(); },
+    // A steel ball on a brass nail, somewhere down the row: quiet, and never the same pitch twice.
+    tinkle() {
+      if (!ctx || !playing || muted || ctx.state !== 'running' || ctx.currentTime - lastTink < 0.07) return;
+      lastTink = ctx.currentTime;
+      const t = ctx.currentTime, o = ctx.createOscillator(), a = ctx.createGain(), vol = 0.006 + Math.random() * 0.008;
+      o.type = 'triangle'; o.frequency.value = 2600 + Math.random() * 2400;
+      a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(vol, t + 0.003); a.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+      o.connect(a); out(a, 1, 0.6); o.start(t); o.stop(t + 0.09);
+    },
     get playing() { return playing; },
   };
 }
