@@ -647,7 +647,7 @@ class ParlorAudio {
 
 const RULES = `
   <h3>Golden Dragon &middot; how this board works</h3>
-  <p>Hold to shoot. Drag up or down to turn the handle: soft for the left tulip, the middle for the dragon's jaws, firm for the right tulip. Past the red line the ball goes round into the right chute.</p>
+  <p>Hold to shoot (or hold Space). Drag up or down, or use the arrow keys, to turn the handle: soft for the left tulip, the middle for the dragon's jaws, firm for the right tulip. Past the red line the ball goes round into the right chute.</p>
   <p><b class="t">Tulips</b>: catch one and the other two open. Land in an open one before they fold and the chain grows, each link paying more. Five links is full bloom.</p>
   <p><b class="g">Start pocket</b>: the jaws snap open every few seconds. A ball through spins the drum.</p>
   <p><b class="g">Lamp</b>: the pocket under it pays ${PAY.lampX} times over.</p>
