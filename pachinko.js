@@ -481,16 +481,16 @@ const GOLD = '#e8b84a', LAMP = '#ffd94d', TULIP_PINK = '#ff5c80', HOT_RED = '#ff
 const css = `
 .pk { position: absolute; inset: 0; z-index: 8; background: radial-gradient(ellipse at 50% 30%, #2a0d16 0%, #0c0608 70%); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overflow: hidden; }
 .pk canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-.pk-top { position: absolute; top: max(0.75rem, env(safe-area-inset-top)); left: max(0.75rem, env(safe-area-inset-left)); right: max(0.75rem, env(safe-area-inset-right)); display: flex; justify-content: space-between; gap: 0.5rem; pointer-events: none; z-index: 2; flex-wrap: wrap; }
+.pk-top { position: absolute; top: max(10px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); display: flex; justify-content: space-between; gap: 0.5rem; pointer-events: none; z-index: 2; flex-wrap: wrap; }
 .pk-top > div { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .pk-top button { pointer-events: auto; }
-.pk-btn { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.88rem; color: #ffe2b8; background: rgba(30, 8, 14, 0.72); border: 1px solid rgba(232, 184, 74, 0.75); border-radius: 8px; padding: 0.55rem 0.85rem; cursor: pointer; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s; }
-.pk-btn:hover, .pk-btn:focus-visible { border-color: #ffe2b8; box-shadow: 0 0 12px rgba(232, 184, 74, 0.5); outline: none; transform: scale(1.05); }
+.pk-btn { font: inherit; font-size: 14px; color: var(--cream, #f6ead0); background: rgba(18, 10, 20, 0.55); border: 1px solid rgba(246, 234, 208, 0.28); border-radius: 999px; padding: 7px 13px; cursor: pointer; white-space: nowrap; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); transition: transform 0.12s, border-color 0.12s, color 0.12s; }
+.pk-btn:hover, .pk-btn:focus-visible { border-color: var(--gold, #f2c14e); color: #fff; outline: none; transform: scale(1.05); }
 .pk-btn:active { transform: scale(0.95); }
-.pk-btn[aria-pressed="true"] { color: #b8e8ff; border-color: #b8e8ff; }
-.pk-help { position: absolute; left: 50%; bottom: max(0.8rem, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2rem); text-align: center; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.8rem; color: #f6ecd8; background: rgba(30, 8, 14, 0.78); border: 1px solid rgba(232, 184, 74, 0.45); border-radius: 8px; padding: 0.45rem 0.85rem; pointer-events: none; transition: opacity 0.8s; z-index: 2; }
+.pk-btn[aria-pressed="true"], .pk-btn[aria-expanded="true"] { border-color: var(--gold, #f2c14e); color: var(--gold, #f2c14e); }
+.pk-help { position: absolute; left: 50%; bottom: max(0.8rem, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2rem); text-align: center; font-size: 13px; color: #f6ecd8; background: rgba(18, 10, 20, 0.84); border: 1px solid rgba(242, 193, 78, 0.35); border-radius: 999px; padding: 6px 14px; pointer-events: none; transition: opacity 0.8s; z-index: 2; }
 .pk-help.fade { opacity: 0; }
-.pk-buy, .pk-rules { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; gap: 0.6rem; justify-items: center; text-align: center; padding: 1.1rem 1.4rem; background: rgba(30, 8, 14, 0.94); border: 1px solid ${GOLD}; border-radius: 10px; font-family: Georgia, serif; color: #ffe2b8; z-index: 3; animation: pk-pop 0.22s ease-out; }
+.pk-buy, .pk-rules { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; gap: 0.6rem; justify-items: center; text-align: center; padding: 1.1rem 1.4rem; background: rgba(30, 8, 14, 0.94); border: 1px solid rgba(242, 193, 78, 0.5); border-radius: 16px; color: #f6ead0; z-index: 3; animation: pk-pop 0.22s ease-out; }
 .pk-rules { width: min(26rem, calc(100vw - 2rem)); max-height: calc(100vh - 6rem); overflow: auto; text-align: left; justify-items: stretch; line-height: 1.45; font-size: 0.95rem; }
 .pk-rules h3 { margin: 0; font-size: 1.15rem; color: ${GOLD}; text-align: center; }
 .pk-rules p { margin: 0; }
@@ -498,9 +498,9 @@ const css = `
 .pk-rules .pk-btn { justify-self: center; }
 .pk-buy[hidden], .pk-toast[hidden], .pk-rules[hidden] { display: none; }
 .pk-buy p { margin: 0; }
-.pk-toast { position: absolute; left: 50%; top: max(4rem, calc(env(safe-area-inset-top) + 3.2rem)); transform: translateX(-50%); display: grid; gap: 0.15rem; text-align: center; padding: 0.7rem 1.2rem; min-width: 14rem; max-width: calc(100vw - 2rem); background: linear-gradient(180deg, rgba(60, 40, 8, 0.95), rgba(30, 18, 4, 0.95)); border: 1px solid #f2c45a; border-radius: 10px; color: #fff3cf; font-family: var(--font-mono, ui-monospace, monospace); z-index: 3; box-shadow: 0 0 24px rgba(242, 196, 90, 0.45); animation: pk-in 0.4s ease-out; pointer-events: none; }
+.pk-toast { position: absolute; left: 50%; top: max(4rem, calc(env(safe-area-inset-top) + 3.2rem)); transform: translateX(-50%); display: grid; gap: 0.15rem; text-align: center; padding: 0.7rem 1.2rem; min-width: 14rem; max-width: calc(100vw - 2rem); background: linear-gradient(180deg, rgba(60, 40, 8, 0.95), rgba(30, 18, 4, 0.95)); border: 1px solid #f2c45a; border-radius: 10px; color: #fff3cf; z-index: 3; box-shadow: 0 0 24px rgba(242, 196, 90, 0.45); animation: pk-in 0.4s ease-out; pointer-events: none; }
 .pk-toast b { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: #f2c45a; }
-.pk-toast span { font-family: Georgia, serif; font-size: 1.05rem; }
+.pk-toast span { font-size: 1.05rem; font-weight: 700; }
 .pk-toast small { color: #f2c45a; }
 @keyframes pk-in { from { opacity: 0; transform: translate(-50%, -8px); } }
 @keyframes pk-pop { from { opacity: 0; transform: translate(-50%, -50%) scale(0.92); } }
@@ -820,7 +820,7 @@ export function openPachinko({ host, sound = false, onJackpot = () => null, onFe
   }
 
   /* ---- Narration: one line on what just happened, and one on what the board is doing ---- */
-  let line = 'Tulips shut. Catch one to wake the others.', lineAge = 0;
+  let line = '', lineAge = 0;
   const say = s => { line = s; lineAge = 0; };
   function modeLine() {
     if (m.fever()) return { text: `ATTACKER OPEN · shoot right · ${Math.max(0, m.attackerUntil - m.clock).toFixed(1)}s`, color: LAMP };

@@ -23,9 +23,12 @@ button { font: inherit; }
 .logo { font-family: "Dela Gothic One", sans-serif; font-size: 22px; color: #fff; text-decoration: none; margin-right: auto;
   text-shadow: 0 0 8px var(--pink), 0 0 20px var(--pink); }
 .logo small { font-size: 12px; letter-spacing: .14em; color: var(--gold); text-shadow: none; margin-left: 6px; }
-.navbtn { background: rgba(18,10,20,.4); border: 1px solid rgba(246,234,208,.28); color: var(--cream); font-size: 14px;
-  padding: 7px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
-.navbtn:hover, .navbtn:focus-visible { border-color: var(--gold); color: #fff; }
+/* One pill button for every screen: the top bar, the dev vlog bar and the machine. */
+.navbtn { background: rgba(18,10,20,.55); border: 1px solid rgba(246,234,208,.28); color: var(--cream); font-size: 14px;
+  padding: 7px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-block;
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); transition: transform .12s, border-color .12s, color .12s; }
+.navbtn:hover, .navbtn:focus-visible { border-color: var(--gold); color: #fff; transform: scale(1.05); outline: none; }
+.navbtn:active { transform: scale(.95); }
 .navbtn.hot { border-color: var(--gold); color: var(--gold); }
 .navbtn.icon { padding: 7px 10px; }
 
