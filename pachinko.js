@@ -652,6 +652,7 @@ const RULES = `
   <p><b class="g">Start pocket</b>: the jaws snap open every few seconds. A ball through spins the drum.</p>
   <p><b class="g">Lamp</b>: the pocket under it pays ${PAY.lampX} times over.</p>
   <p><b class="r">Jackpot</b>: ${PAY.jackpot} balls, the attacker opens for right shots, and the drum runs hot for ${HOT_SPINS} spins.</p>
+  <p><small>This is one machine from <b>Kugishi: Yakuza Tycoon</b>. In the full game you own the parlor, and you set the nails. Coming soon to Steam and itch.io.</small></p>
   <button type="button" class="btn small" data-pk="rules">Got it</button>`;
 
 export function openPachinko({ host, sound = false, onJackpot = () => null, onFeverEnd = () => {}, onClose = () => {} }) {
