@@ -1446,13 +1446,14 @@ export function openPachinko({ host, sound = false, onJackpot = () => null, onFe
   const turnKeys = { ArrowUp: 1, ArrowRight: 1, KeyD: 1, ArrowDown: -1, ArrowLeft: -1, KeyA: -1 };
   on(window, 'keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); if (!rulesEl.hidden) setRules(false); else close(); return; }
-    if (e.target.closest?.('button') && (e.key === ' ' || e.key === 'Enter')) return;
-    if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); keyHold = true; sync(); help.classList.add('fade'); }
+    if (e.target.closest?.('button') && e.key === 'Enter') return;   // Enter still presses a focused button
+    // Space always shoots, even with a button focused, so it can never press Back by accident.
+    if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); if (!e.repeat) { keyHold = true; sync(); help.classList.add('fade'); if (sound && !audio.ctx) setSound(true); } }
     else if (turnKeys[e.code]) { e.preventDefault(); keyTurn = turnKeys[e.code]; }
     else if (e.code === 'KeyM') setSound(!audio.on);
   }, { capture: true });
   on(window, 'keyup', e => {
-    if (e.code === 'Space' || e.key === ' ') { keyHold = false; sync(); }
+    if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); keyHold = false; sync(); }
     if (turnKeys[e.code] && keyTurn === turnKeys[e.code]) keyTurn = 0;
   }, { capture: true });
   on(window, 'blur', () => { holding = keyHold = false; keyTurn = 0; sync(); });
@@ -1539,7 +1540,7 @@ export function openPachinko({ host, sound = false, onJackpot = () => null, onFe
   });
   resize();
   raf = requestAnimationFrame(frame);
-  el.querySelector('[data-pk="close"]').focus({ preventScroll: true });
+  cv.tabIndex = -1; cv.style.outline = 'none'; cv.focus({ preventScroll: true });   // focus the machine, not the Back button
 
   function close() {
     if (closed) return;
