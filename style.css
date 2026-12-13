@@ -28,6 +28,9 @@ button { font: inherit; }
 .navbtn:hover, .navbtn:focus-visible { border-color: var(--gold); color: #fff; }
 .navbtn.hot { border-color: var(--gold); color: var(--gold); }
 .navbtn.icon { padding: 7px 10px; }
+.xlink { display: inline-flex; align-items: center; text-decoration: none; }
+.xlink svg { width: 16px; height: 16px; display: block; }
+.btn.xbtn { padding-left: 12px; padding-right: 12px; }
 
 .hero { position: fixed; left: 24px; bottom: 26px; z-index: 10; max-width: 430px; padding: 20px 22px;
   background: var(--panel); border: 1px solid rgba(242,193,78,.35); border-radius: 16px; backdrop-filter: blur(6px);
@@ -73,6 +76,9 @@ button { font: inherit; }
 
 @media (max-width: 640px) {
   .navbtn:not(.hot):not(.icon) { display: none; }
+  .navbtn.xlink { display: none; }
+  .cta { gap: 6px; }
+  .btn.xbtn { padding-left: 10px; padding-right: 10px; }
   .hero { left: 10px; right: 10px; bottom: 10px; max-width: none; padding: 14px 16px; }
   .hero p { font-size: 14px; margin: 8px 0 10px; }
   .hero h1 { font-size: 34px; }
