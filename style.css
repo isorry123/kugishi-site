@@ -29,6 +29,7 @@ button { font: inherit; }
 .navbtn.hot { border-color: var(--gold); color: var(--gold); }
 .navbtn.icon { padding: 7px 10px; }
 .xlink { display: inline-flex; align-items: center; text-decoration: none; }
+.navbtn.trailer { text-decoration: none; display: inline-flex; align-items: center; }
 .xlink svg { width: 16px; height: 16px; display: block; }
 .btn.xbtn { padding-left: 12px; padding-right: 12px; }
 
