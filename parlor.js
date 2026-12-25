@@ -281,7 +281,7 @@ export function createParlor(container, hooks = {}) {
     if (hooks.onTinkle) cabs.onNail.push(hooks.onTinkle);
   }).catch((err) => console.warn('Cabinet models unavailable, keeping the simple machines:', err));
 
-  // ---------- the old CRT TV (dev vlog) ----------
+  // ---------- the old CRT TV (trailer or dev vlog) ----------
   const tvCanvas = document.createElement('canvas'); tvCanvas.width = 256; tvCanvas.height = 192;
   const tvTex = new THREE.CanvasTexture(tvCanvas); tvTex.colorSpace = THREE.SRGBColorSpace;
   const tv = new THREE.Group();
@@ -323,8 +323,8 @@ export function createParlor(container, hooks = {}) {
       c.fillStyle = 'rgba(10,8,14,.88)'; c.fillRect(38, 38, 180, 98);
       c.strokeStyle = '#f2c14e'; c.lineWidth = 2; c.strokeRect(38, 38, 180, 98);
       c.textAlign = 'center'; c.fillStyle = '#fff3d0';
-      c.font = `24px ${JP}`; c.fillText('開発日誌', 128, 70);
-      c.font = `16px ${JP}`; c.fillText('DEV VLOG', 128, 94);
+      c.font = `24px ${JP}`; c.fillText(hooks.tvTitle[0], 128, 70);
+      c.font = `16px ${JP}`; c.fillText(hooks.tvTitle[1], 128, 94);
       c.fillStyle = Math.floor(t * 2) % 2 ? '#ff4fa3' : '#f2c14e';
       c.font = `13px ${JP}`; c.fillText(hooks.vlogReady ? '▶ CLICK TO WATCH' : 'COMING SOON', 128, 122);
       c.fillStyle = '#fff3d0'; c.font = `12px ${JP}`; c.fillText('CH 4  ·  KUGISHI TV', 128, 170);

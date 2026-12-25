@@ -12,7 +12,7 @@ Landing page for **Kugishi: Yakuza Tycoon**, a pachinko parlor tycoon set in 197
 - `og-2026-12.jpg`: the picture shown when the site is shared (`og.png` is the old one)
 - `CNAME`: serves the site on kugishi.com through GitHub Pages
 
-Links to fill in live at the top of `main.js` (`DEVLOG_URL`, `GAME_URL`).
+The trailer link lives at the top of `main.js` (`TRAILER_URL`); every trailer button and the TV use it. The dev vlog playlist used to play on the TV: set `DEVLOG_ON_TV` to true to bring that back.
 
 Run locally with any static server, for example `python -m http.server`, then open http://localhost:8000.
 
