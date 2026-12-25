@@ -36,6 +36,22 @@ window.addEventListener('pointerdown', firstGesture);
 window.addEventListener('keydown', firstGesture);
 document.addEventListener('visibilitychange', () => (document.hidden ? music.pause() : (!watching && soundOn && music.resume())));
 
+// ---- the game page under the parlor ----
+// The 3D room rests while the page covers it. Sitting down or watching the TV goes back up and holds the scroll there.
+const root = document.documentElement;
+function toParlor() { root.classList.add('locked'); window.scrollTo({ top: 0, behavior: 'instant' }); parlor?.setActive(true); }
+function restParlor() {
+  root.classList.toggle('reading', window.scrollY > window.innerHeight * 0.9);
+  if (parlor && !busy && !watching && !closeMachine) parlor.setActive(window.scrollY < window.innerHeight * 0.98);
+}
+window.addEventListener('scroll', restParlor, { passive: true });
+const clips = document.querySelectorAll('#tour video');
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) clips.forEach((v) => { v.controls = true; });
+else {
+  const seen = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause())), { threshold: 0.2 });
+  clips.forEach((v) => seen.observe(v));
+}
+
 // ---- actions ----
 function openVlog() {
   if (!DEVLOG_URL) { toast('📺 The first dev vlog episode is coming soon. Check back here!'); return; }
@@ -54,6 +70,7 @@ function placeTV() {
 async function watchTV() {
   if (watching || busy) return;
   watching = true; busy = true;
+  toParlor();
   closeDialogs();
   hero.classList.add('away');
   music.pause();
@@ -142,6 +159,7 @@ async function initParlor() {
     document.body.classList.add('no3d');
   }
   loading?.classList.add('done');
+  restParlor();
   if (location.hash === '#play') sitDown();
   else if (location.hash === '#vlog') openVlog();
 }
@@ -151,6 +169,7 @@ let closeMachine = null, busy = false;
 async function sitDown() {
   if (closeMachine || busy) return;
   busy = true;
+  toParlor();
   hero.classList.add('away');
   if (parlor) await parlor.sitDown();
   const { openPachinko } = await import('./pachinko.js');
@@ -175,6 +194,7 @@ async function sitDown() {
 async function standUp() {
   music.duck(false);
   hero.classList.remove('away');
+  root.classList.remove('locked');
   if (parlor) { parlor.setActive(true); await parlor.standUp(); }
 }
 window.addEventListener('popstate', () => {

@@ -33,6 +33,7 @@
 <header class="topbar">
   <a class="logo" href="#" aria-label="Kugishi home">釘師 <small>KUGISHI</small></a>
   <a class="navbtn trailer" href="https://youtu.be/e4om-H3pBKM" target="_blank" rel="noopener">Trailer</a>
+  <a class="navbtn trailer" href="#tour">The game</a>
   <button class="navbtn" data-open="about">About</button>
   <button class="navbtn" data-action="vlog">Dev vlog</button>
   <button class="navbtn" data-action="guestbook">Guestbook</button>
@@ -60,6 +61,7 @@
     <button class="btn ghost" data-action="vlog">Dev vlog</button>
     <a class="btn ghost xbtn" href="https://x.com/KugishiGame" target="_blank" rel="noopener" aria-label="Follow Kugishi on X" title="Follow @KugishiGame on X">𝕏</a>
   </div>
+  <a class="more" href="#tour">See what the game is about ↓</a>
   <p class="hint">Click the glowing Golden Dragon to try one machine from the game. The TV has the dev vlog, and the chalkboard is the guestbook. Drag to look around.</p>
   <div class="visitors" id="visitors" hidden aria-live="off"><span class="vlabel">入場者 <small>VISITORS</small></span><span class="flip" id="visitorDigits" role="img"></span></div>
   <p class="touchhint" id="swipeHint">👆 Swipe to look around. Tap the glowing machine to try one from the game, the TV for the dev vlog, the chalkboard for the guestbook.</p>
@@ -93,9 +95,93 @@
   <div id="giscus"></div>
 </dialog>
 
+<main id="tour" class="tour">
+  <section class="lead">
+    <h2>A back street in Tokyo</h2>
+    <p>Oyabun Mitsuo Mizuno has handed you a tired little pachinko parlor and a family name to live up to. Place the machines, tune the nails, empty the till, and climb from an empty floor to the head of the Mizuno family.</p>
+    <video src="tour/hall-fills-up.mp4" poster="tour/hall-fills-up.jpg" width="1120" height="630" aria-label="The parlor floor seen from above, filling up from two machines to thirty-six" muted loop playsinline preload="none"></video>
+  </section>
+
+  <section class="row2">
+    <div class="media"><img src="tour/floor.jpg" width="1280" height="720" alt="A busy evening on the parlor floor, with broken machines, a full ball box and ¥450,000 in hand" loading="lazy" decoding="async"></div>
+    <div class="copy">
+      <h2>By day, the parlor floor</h2>
+      <p>Buy cabinets, set them on the floor and see who sits down. Some machines run hot and break often. Some are built to last, and some draw a crowd that leaves its rubbish behind. Tighten the nails and the house wins. Loosen them and word gets round that your parlor pays.</p>
+      <p>There's always something that needs you. The till is full, a ball box is overflowing, a jam has to be knocked loose on the repair bench before a regular walks out. And when a chinpira starts kicking your machines, you have a harisen, which is a large paper fan, and you're allowed to use it.</p>
+    </div>
+  </section>
+  <section class="row2 flip">
+    <div class="media"><img src="tour/aisle.jpg" width="1280" height="720" alt="Looking down an aisle of pachinko machines, with players on both sides" loading="lazy" decoding="async"></div>
+    <div class="copy">
+      <h2>Walk the floor</h2>
+      <p>Run the place from above, or come down and walk it through the smoke. You can get behind the prize counter and make up the trays yourself, or hire someone to do it for you.</p>
+    </div>
+  </section>
+  <section class="row2">
+    <div class="media"><img src="tour/boards.jpg" width="1120" height="1236" alt="All sixteen pachinko boards, from Showa Standard to Galaxy Comet" loading="lazy" decoding="async"></div>
+    <div class="copy">
+      <h2>Sixteen machines, sixteen boards</h2>
+      <p>Every machine has its own cabinet, its own painted board and its own voice on the floor. The pandas march their pockets along the bottom of the glass. The tiger's claw comes down on a chain. The kappa's dish fills with balls and tips them back to you.</p>
+      <p>Fifteen are for sale. The sixteenth belongs to a rival, and you'll have to go and get it.</p>
+    </div>
+  </section>
+  <section class="row2 flip tall">
+    <div class="media"><video src="tour/jackpot.mp4" poster="tour/jackpot.jpg" width="600" height="842" aria-label="Neon Tiger hitting a jackpot, with balls pouring down the board" muted loop playsinline preload="none"></video></div>
+    <div class="copy">
+      <h2>The glass</h2>
+      <p>Sit down at any of your machines and play it. Set the handle, send the balls up over the arch and listen to them ring off the brass nails on the way down. Catch the start pocket and hope the drum lands three of a kind.</p>
+      <p>The big moments of the story are settled on the glass too. Every answer is a pocket, and the first one to fill decides what happens. When Detective Mori comes about your nails, you can pay the fine or play him for it.</p>
+      <p><button class="btn" data-action="play">Play Golden Dragon</button></p>
+    </div>
+  </section>
+  <section class="row2">
+    <div class="media"><video src="tour/money.mp4" poster="tour/money.jpg" width="1120" height="630" aria-label="Bundles of yen stacking up on the office desk" muted loop playsinline preload="none"></video></div>
+    <div class="copy">
+      <h2>Behind the curtain, the back office</h2>
+      <p>People come in off the street, cross your floor and wait by your desk. The neighbourhood chairman is short of money for lanterns. A shopkeeper wants protection. A man who skipped on his stake would like to explain. The money piles up on the desk where everyone can see it, and on Sunday night Saburo comes for the Oyabun's envelope.</p>
+      <p>And at two in the morning, Michiko is still up at the kitchen table, waiting to hear what happened.</p>
+    </div>
+  </section>
+  <section class="row2 flip">
+    <div class="media"><img src="tour/favour.jpg" width="1230" height="805" alt="Mr. Kobayashi asks for money for the festival lanterns, with answers that lean ninjō or giri" loading="lazy" decoding="async"><img src="tour/police.jpg" width="1280" height="720" alt="A constable looking over the machines while customers play" loading="lazy" decoding="async"></div>
+    <div class="copy">
+      <h2>Giri or ninjō</h2>
+      <p>The Mizuno family can be loved or feared. Pay for the festival lanterns, or tell them not this year. Lend to a broke customer between friends, or at a loan shark's rate. Look after the shops on your street as a neighbour, or send them a bill for it.</p>
+      <p>Fear brings in money, and it brings the police. Kindness earns loyalty, and Nishida over at Parlor Galaxy takes it for weakness and sends his punks round. Your name grows either way, and neither road is the wrong one.</p>
+    </div>
+  </section>
+  <section class="row2">
+    <div class="media"><img src="tour/hinode-kai.jpg" width="1280" height="720" alt="Two of the Hinode-kai's men waiting in the park at dusk" loading="lazy" decoding="async"></div>
+    <div class="copy">
+      <h2>Three bosses and one chair</h2>
+      <p>The story runs one day at a time, in the spirit of the old ninkyō pictures. There's Gonda, who thinks the summer matsuri is his. There's Kanzaki, who has been skimming from his own family. And there's Otori, up from Osaka with an eye on Mitsuo's chair.</p>
+      <p>Each one takes you from the parlor to the glass, with a brawl along the way, and how you beat them decides which of three endings you get.</p>
+    </div>
+  </section>
+  <section class="row2 flip">
+    <div class="media"><img src="tour/street.jpg" width="1280" height="720" alt="The Mizuno parlor at night, lit up under its marquee" loading="lazy" decoding="async"></div>
+    <div class="copy">
+      <h2>The street outside</h2>
+      <p>It starts as a tired back street and changes as your parlor grows. The marquee gets bigger, the shops across the road get busier, and the lanterns or the black banners go up depending on how you won. The noodle shop, the barber and the bookshop keep their own hours, and people walk in, sit down and leave again.</p>
+    </div>
+  </section>
+  <section class="lead get">
+    <h2>Come in and play</h2>
+    <p>Kugishi is in development. The free demo covers the opening days of the story, up to your first face-off with Gonda Tetsuzo of the Hinode-kai over who runs the summer matsuri. Kenji, your lieutenant, walks you through it, even if you've never seen a pachinko machine. It runs in a desktop browser, or you can download it for Windows on itch.io.</p>
+    <p>The alpha is on itch.io too, for $10. It's the whole game as it stands today, rough edges and all, and every alpha update comes free with it.</p>
+    <div class="cta">
+      <a class="btn big" href="play/">Play the demo</a>
+      <a class="btn ghost" href="https://isorry123.itch.io/kugishi-yakuza-tycoon" target="_blank" rel="noopener">Get it on itch.io</a>
+      <a class="btn ghost" href="https://youtu.be/e4om-H3pBKM" target="_blank" rel="noopener">Watch the trailer</a>
+      <a class="btn ghost" href="#">Back to the parlor</a>
+    </div>
+    <p class="small">The painted art on the pachinko machine boards was made with AI image generation tools.</p>
+  </section>
+</main>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<noscript><div class="noscript">Kugishi: Yakuza Tycoon. Turn on JavaScript to step onto the parlor floor and play.</div></noscript>
+<noscript><style>.loading { display: none; }</style><div class="noscript">Turn on JavaScript to step onto the parlor floor and play. Scroll down to read about the game.</div></noscript>
 <script type="module" src="main.js"></script>
 <script defer src="counter.js"></script>
 </body>
