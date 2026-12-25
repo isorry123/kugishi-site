@@ -2,7 +2,7 @@
 
 // ---- Links ----
 const TRAILER_URL = 'https://youtu.be/nlf1p_ifwoo';   // the only place it's written: every trailer link and the TV use it
-// The demo and the alpha are on itch.io; the buttons in index.html are plain links to it. play/ only forwards old links there.
+// The demo and the full game are on itch.io; the buttons in index.html are plain links to it. play/ only forwards old links there.
 
 const $ = (s) => document.querySelector(s);
 const toastEl = $('#toast');
