@@ -2,7 +2,7 @@
 
 // ---- Links: fill these in when they exist ----
 const DEVLOG_URL = 'https://www.youtube.com/playlist?list=PLEqVwS-9mFXk';   // Kugishi Dev Log on YouTube
-// The browser demo of the game lives at play/; the "Play the demo" button in index.html is a plain link to it.
+// The demo and the alpha are on itch.io; the buttons in index.html are plain links to it. play/ only forwards old links there.
 
 const $ = (s) => document.querySelector(s);
 const toastEl = $('#toast');

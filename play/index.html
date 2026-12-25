@@ -1,104 +1,23 @@
 <!DOCTYPE html>
-<html lang="en-us">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Kugishi: Yakuza Tycoon (browser demo)</title>
+<meta http-equiv="refresh" content="3;url=https://isorry123.itch.io/kugishi-yakuza-tycoon">
+<title>The Kugishi demo is on itch.io</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<style>
-  html, body { margin: 0; height: 100%; background: #120a14; color: #f6ead0; overflow: hidden;
-    font-family: "Zen Kaku Gothic New", system-ui, -apple-system, "Segoe UI", sans-serif; }
-  #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #120a14; outline: none; }
-  .bar { position: fixed; bottom: 8px; left: 10px; z-index: 5; display: flex; gap: 8px; }
-  .bar a, .bar button { font: inherit; font-size: 13px; color: #f6ead0; background: rgba(18,10,20,.7); border: 1px solid rgba(246,234,208,.3);
-    border-radius: 999px; padding: 6px 12px; text-decoration: none; cursor: pointer; }
-  .bar a:hover, .bar button:hover { border-color: #f2c14e; }
-  body.playing .bar { opacity: .35; transition: opacity .3s; }
-  body.playing .bar:hover { opacity: 1; }
-  .panel { position: fixed; inset: 0; z-index: 4; display: grid; place-content: center; text-align: center; gap: 14px; padding: 24px; }
-  .panel h1 { margin: 0; font-size: 30px; color: #fff; text-shadow: 0 0 14px rgba(255,79,163,.7); }
-  .panel p { margin: 0 auto; max-width: 420px; line-height: 1.55; }
-  .track { width: 240px; height: 8px; margin: 4px auto 0; border-radius: 99px; background: rgba(246,234,208,.15); overflow: hidden; }
-  .fill { height: 100%; width: 0; background: linear-gradient(90deg, #d7262e, #f2c14e); transition: width .2s; }
-  .btn { display: inline-block; margin-top: 6px; font-weight: 700; padding: 10px 16px; border-radius: 10px; background: #d7262e; color: #fff;
-    text-decoration: none; box-shadow: 0 0 0 2px #f2c14e inset; }
-  [hidden] { display: none !important; }
-</style>
+<link rel="stylesheet" href="../style.css">
+<style>main { min-height: 100vh; display: grid; place-content: center; justify-items: center; text-align: center; gap: 8px; padding: 24px; }</style>
 <!-- Visitor counts: GoatCounter (no cookies, no personal data). Dashboard: https://kugishi.goatcounter.com -->
 <script data-goatcounter="https://kugishi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
-<div id="unity-fullscreen-container"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
-<div class="bar"><a href="../">← kugishi.com</a><button id="fs" hidden>Fullscreen</button></div>
-
-<div class="panel" id="loading">
-  <h1>開店準備中…</h1>
-  <p>Opening the shutters on the Kugishi demo (about 106 MB, so give it a minute).</p>
-  <div class="track"><div class="fill" id="fill"></div></div>
-</div>
-
-<div class="panel" id="mobile" hidden>
-  <h1>Play on a computer</h1>
-  <p>The Kugishi demo is made for a mouse and keyboard, so it doesn't run on phones or tablets yet. Open kugishi.com on a desktop or laptop to play it.</p>
-  <p><a class="btn" href="../#play">Play the Golden Dragon instead</a></p>
-</div>
-
-<div class="panel" id="failed" hidden>
-  <h1>The demo couldn't start</h1>
-  <p>Your browser stopped the game while it was loading. A recent Chrome, Edge, Firefox or Safari on a computer works best.</p>
-  <p><a class="btn" href="./">Try again</a></p>
-</div>
-
-<script>
-  const $ = (s) => document.querySelector(s);
-  const touchOnly = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
-    (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) ||
-    (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches);
-  // Demo funnel events for GoatCounter. Fires once the counter script is ready; does nothing if it's blocked.
-  const track = (name) => {
-    const go = () => window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: name, event: true });
-    if (window.goatcounter && window.goatcounter.count) go();
-    else addEventListener('load', () => setTimeout(go, 0), { once: true });
-  };
-  let failed = false;
-  const fail = (msg) => { $('#loading').hidden = true; $('#failed').hidden = false; if (msg) console.error(msg); if (!failed) { failed = true; track('demo-failed'); } };
-
-  if (touchOnly && !new URLSearchParams(location.search).has('anyway')) {
-    $('#loading').hidden = true; $('#mobile').hidden = false;
-    track('demo-mobile-blocked');
-  } else {
-    // The date in the file names changes with every build, so a browser never mixes old and new files.
-    const buildUrl = 'Build/kugishi-2026-12-25';
-    const config = {
-      arguments: [],
-      dataUrl: buildUrl + '.data.unityweb',
-      frameworkUrl: buildUrl + '.framework.js.unityweb',
-      codeUrl: buildUrl + '.wasm.unityweb',
-      streamingAssetsUrl: 'StreamingAssets',
-      fullscreenElementID: 'unity-fullscreen-container',
-      companyName: 'isorry123 studios',
-      productName: 'Kugishi',
-      productVersion: '0.1.0',
-      autoSyncPersistentDataPath: true, // keeps saved games when the page is refreshed
-      showBanner: (msg, type) => { if (type === 'error') fail(msg); else console.warn(msg); },
-    };
-    const script = document.createElement('script');
-    script.src = buildUrl + '.loader.js';
-    script.onerror = () => fail('loader failed to download');
-    script.onload = () => {
-      createUnityInstance($('#unity-canvas'), config, (p) => { $('#fill').style.width = (100 * p) + '%'; })
-        .then((unity) => {
-          $('#loading').hidden = true;
-          document.body.classList.add('playing');
-          $('#unity-canvas').focus();
-          track('demo-loaded');
-          const fs = $('#fs'); fs.hidden = false; fs.onclick = () => unity.SetFullscreen(1);
-        })
-        .catch(fail);
-    };
-    document.body.appendChild(script);
-  }
-</script>
+<main>
+  <h1>The demo has moved to itch.io</h1>
+  <p>Taking you there now. It plays in a desktop browser, or you can download it for Windows.</p>
+  <p><a class="btn big" href="https://isorry123.itch.io/kugishi-yakuza-tycoon">Go to itch.io</a></p>
+  <p><a href="../">Back to kugishi.com</a></p>
+</main>
 </body>
 </html>
