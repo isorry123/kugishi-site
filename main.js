@@ -1,7 +1,7 @@
 // Kugishi landing page: wires the 3D parlor, the Golden Dragon machine and the dialogs together.
 
 // ---- Links ----
-const TRAILER_URL = 'https://youtu.be/nlf1p_ifwoo';   // the only place it's written: every trailer link and the TV use it
+const TRAILER_URL = 'https://youtu.be/Wg888bH01gE';   // the only place it's written: every trailer link and the TV use it
 // The demo and the full game are on itch.io; the buttons in index.html are plain links to it. play/ only forwards old links there.
 
 const $ = (s) => document.querySelector(s);
