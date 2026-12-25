@@ -8,6 +8,8 @@ Landing page for **Kugishi: Yakuza Tycoon**, a pachinko parlor tycoon set in 197
 - `pachinko.js`: the playable Golden Dragon machine, a canvas port of the game's Rising Dragon premium board (same layout, physics, odds and pays)
 - `play/`: a small page that forwards old links to the game on itch.io, where the demo lives now
 - `tour/`: pictures and clips for the game page, which sits under the parlor in `index.html` (`#tour`). The words follow the itch.io page, so change both together.
+- `itch/2026-12/`: pictures the itch.io description loads from here, so don't move or delete them (the older ones in `itch/` are for the page before it)
+- `og-2026-12.jpg`: the picture shown when the site is shared (`og.png` is the old one)
 - `CNAME`: serves the site on kugishi.com through GitHub Pages
 
 Links to fill in live at the top of `main.js` (`DEVLOG_URL`, `GAME_URL`).
