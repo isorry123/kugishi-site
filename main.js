@@ -2,7 +2,7 @@
 
 // ---- Links: fill these in when they exist ----
 const DEVLOG_URL = 'https://www.youtube.com/playlist?list=PLEqVwS-9mFXk';   // Kugishi Dev Log on YouTube
-// The WebGL build of the full game lives at play/, but stays unlinked until a current build is ready.
+// The browser demo of the game lives at play/; the "Play the demo" button in index.html is a plain link to it.
 
 const $ = (s) => document.querySelector(s);
 const toastEl = $('#toast');
