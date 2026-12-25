@@ -2,8 +2,6 @@
 
 // ---- Links ----
 const TRAILER_URL = 'https://youtu.be/nlf1p_ifwoo';   // the only place it's written: every trailer link and the TV use it
-const DEVLOG_ON_TV = false;   // true brings the dev vlog playlist back to the TV's screen, in place of the trailer link
-const DEVLOG_URL = 'https://www.youtube.com/playlist?list=PLEqVwS-9mFXk';   // Kugishi Dev Log on YouTube
 // The demo and the alpha are on itch.io; the buttons in index.html are plain links to it. play/ only forwards old links there.
 
 const $ = (s) => document.querySelector(s);
@@ -36,15 +34,15 @@ const firstGesture = () => {
 };
 window.addEventListener('pointerdown', firstGesture);
 window.addEventListener('keydown', firstGesture);
-document.addEventListener('visibilitychange', () => (document.hidden ? music.pause() : (!watching && soundOn && music.resume())));
+document.addEventListener('visibilitychange', () => (document.hidden ? music.pause() : (soundOn && music.resume())));
 
 // ---- the game page under the parlor ----
-// The 3D room rests while the page covers it. Sitting down or watching the TV goes back up and holds the scroll there.
+// The 3D room rests while the page covers it. Sitting down at the machine goes back up and holds the scroll there.
 const root = document.documentElement;
 function toParlor() { root.classList.add('locked'); window.scrollTo({ top: 0, behavior: 'instant' }); parlor?.setActive(true); }
 function restParlor() {
   root.classList.toggle('reading', window.scrollY > window.innerHeight * 0.9);
-  if (parlor && !busy && !watching && !closeMachine) parlor.setActive(window.scrollY < window.innerHeight * 0.98);
+  if (parlor && !busy && !closeMachine) parlor.setActive(window.scrollY < window.innerHeight * 0.98);
 }
 window.addEventListener('scroll', restParlor, { passive: true });
 const clips = document.querySelectorAll('#tour video');
@@ -56,60 +54,15 @@ else {
 
 // ---- actions ----
 document.querySelectorAll('[data-trailer]').forEach((a) => { a.href = TRAILER_URL; });
-function openTV() {
-  if (!DEVLOG_ON_TV) { window.open(TRAILER_URL, '_blank', 'noopener'); return; }
-  openVlog();
-}
-function openVlog() {
-  if (!DEVLOG_URL) { toast('📺 The first dev vlog episode is coming soon. Check back here!'); return; }
-  if (parlor && !closeMachine) watchTV();
-  else window.open(DEVLOG_URL, '_blank', 'noopener');
-}
+const openTrailer = () => window.open(TRAILER_URL, '_blank', 'noopener');
 
-// ---- the dev vlog plays on the CRT: the camera walks up to the TV and the playlist plays on its screen ----
-const tvOv = $('#tvOverlay'), tvFrame = $('#tvFrame');
-let watching = false;
-function placeTV() {
-  if (!watching || !parlor) return;
-  const r = parlor.tvScreenRect();
-  Object.assign(tvFrame.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
-}
-async function watchTV() {
-  if (watching || busy) return;
-  watching = true; busy = true;
-  toParlor();
-  closeDialogs();
-  hero.classList.add('away');
-  music.pause();
-  if (location.hash !== '#vlog') history.pushState(null, '', '#vlog');
-  await parlor.watchTV();
-  const list = new URL(DEVLOG_URL).searchParams.get('list');
-  $('#ytLink').href = DEVLOG_URL;
-  tvFrame.innerHTML = `<iframe title="Kugishi dev vlog" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
-    src="https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&autoplay=1&rel=0&playsinline=1"></iframe>`;
-  tvOv.hidden = false; placeTV();
-  requestAnimationFrame(() => tvOv.classList.add('on'));
-  busy = false;
-}
-async function leaveTV() {
-  if (!watching) return;
-  watching = false;
-  tvOv.classList.remove('on'); tvOv.hidden = true; tvFrame.innerHTML = '';
-  if (location.hash === '#vlog') history.pushState(null, '', location.pathname + location.search);
-  if (soundOn) music.resume();
-  await standUp();
-}
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && watching) leaveTV(); });
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-action]');
   if (a) {
     const act = a.dataset.action;
-    if (act === 'vlog') openTV();
-    else if (act === 'play') { closeDialogs(); sitDown(); }
-    else if (act === 'lookTV') parlor ? parlor.lookAtTV() : openTV();
+    if (act === 'play') { closeDialogs(); sitDown(); }
     else if (act === 'lookBoard') { if (parlor) parlor.lookAtBoard(); openGuestbook(); }
     else if (act === 'guestbook') openGuestbook();
-    else if (act === 'leaveTV') leaveTV();
   }
   const o = e.target.closest('[data-open]');
   if (o) $('#' + o.dataset.open).showModal();
@@ -142,25 +95,22 @@ const hero = $('#hero');
 async function initParlor() {
   try {
     await Promise.race([
-      document.fonts.load('40px "Dela Gothic One"', '釘師パチンコ景品調整中開発日誌月影予告編'),
+      document.fonts.load('40px "Dela Gothic One"', '釘師パチンコ景品調整中月影予告編'),
       new Promise((r) => setTimeout(r, 1200)),
     ]);
   } catch (e) { /* fonts are a nicety */ }
   try {
     const { createParlor } = await import('./parlor.js');
     parlor = createParlor($('#parlor'), {
-      onMachine: () => { if (!watching) sitDown(); },
-      onTV: () => { if (!watching) openTV(); },
-      onBoard: () => { if (!watching) openGuestbook(); },
-      onResize: () => placeTV(),
+      onMachine: () => sitDown(),
+      onTV: () => openTrailer(),
+      onBoard: () => openGuestbook(),
       onTinkle: () => music.tinkle(),
       onLook: () => { hero.classList.add('mini'); $('#swipeHint')?.classList.add('gone'); },
       labelBoard: $('#labelBoard'),
       onOtherMachine: () => toast('調整中: the kugishi is still tuning this one. Try the Golden Dragon, the glowing machine.'),
       labelMachine: $('#labelMachine'),
       labelTV: $('#labelTV'),
-      vlogReady: !!DEVLOG_URL,
-      tvTitle: DEVLOG_ON_TV ? ['開発日誌', 'DEV VLOG'] : ['予告編', 'TRAILER'],
     });
   } catch (err) {
     console.warn('3D parlor unavailable:', err);
@@ -169,7 +119,6 @@ async function initParlor() {
   loading?.classList.add('done');
   restParlor();
   if (location.hash === '#play') sitDown();
-  else if (location.hash === '#vlog' && DEVLOG_ON_TV) openVlog();
 }
 
 // ---- sitting down at the Golden Dragon ----
@@ -207,8 +156,7 @@ async function standUp() {
 }
 window.addEventListener('popstate', () => {
   if (location.hash === '#play') sitDown();
-  else if (location.hash === '#vlog' && DEVLOG_ON_TV) openVlog();
-  else { if (closeMachine) closeMachine(); if (watching) leaveTV(); }
+  else if (closeMachine) closeMachine();
 });
 
 initParlor();
