@@ -10,7 +10,7 @@
   html, body { margin: 0; height: 100%; background: #120a14; color: #f6ead0; overflow: hidden;
     font-family: "Zen Kaku Gothic New", system-ui, -apple-system, "Segoe UI", sans-serif; }
   #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #120a14; outline: none; }
-  .bar { position: fixed; bottom: 8px; right: 10px; z-index: 5; display: flex; gap: 8px; }
+  .bar { position: fixed; bottom: 8px; left: 10px; z-index: 5; display: flex; gap: 8px; }
   .bar a, .bar button { font: inherit; font-size: 13px; color: #f6ead0; background: rgba(18,10,20,.7); border: 1px solid rgba(246,234,208,.3);
     border-radius: 999px; padding: 6px 12px; text-decoration: none; cursor: pointer; }
   .bar a:hover, .bar button:hover { border-color: #f2c14e; }
@@ -29,12 +29,12 @@
 <script data-goatcounter="https://kugishi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
-<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="unity-fullscreen-container"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
 <div class="bar"><a href="../">← kugishi.com</a><button id="fs" hidden>Fullscreen</button></div>
 
 <div class="panel" id="loading">
   <h1>開店準備中…</h1>
-  <p>Opening the shutters on the Kugishi demo (about 12 MB).</p>
+  <p>Opening the shutters on the Kugishi demo (about 106 MB, so give it a minute).</p>
   <div class="track"><div class="fill" id="fill"></div></div>
 </div>
 
@@ -68,20 +68,23 @@
     $('#loading').hidden = true; $('#mobile').hidden = false;
     track('demo-mobile-blocked');
   } else {
-    const buildUrl = 'Build';
+    // The date in the file names changes with every build, so a browser never mixes old and new files.
+    const buildUrl = 'Build/kugishi-2026-12-25';
     const config = {
       arguments: [],
-      dataUrl: buildUrl + '/webgl.data.unityweb',
-      frameworkUrl: buildUrl + '/webgl.framework.js.unityweb',
-      codeUrl: buildUrl + '/webgl.wasm.unityweb',
+      dataUrl: buildUrl + '.data.unityweb',
+      frameworkUrl: buildUrl + '.framework.js.unityweb',
+      codeUrl: buildUrl + '.wasm.unityweb',
       streamingAssetsUrl: 'StreamingAssets',
-      companyName: 'DefaultCompany',
-      productName: 'pachinko-game',
+      fullscreenElementID: 'unity-fullscreen-container',
+      companyName: 'isorry123 studios',
+      productName: 'Kugishi',
       productVersion: '0.1.0',
+      autoSyncPersistentDataPath: true, // keeps saved games when the page is refreshed
       showBanner: (msg, type) => { if (type === 'error') fail(msg); else console.warn(msg); },
     };
     const script = document.createElement('script');
-    script.src = buildUrl + '/webgl.loader.js';
+    script.src = buildUrl + '.loader.js';
     script.onerror = () => fail('loader failed to download');
     script.onload = () => {
       createUnityInstance($('#unity-canvas'), config, (p) => { $('#fill').style.width = (100 * p) + '%'; })
