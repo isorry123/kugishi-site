@@ -60,14 +60,12 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-action]');
   if (a) {
     const act = a.dataset.action;
-    if (act === 'play') { closeDialogs(); sitDown(); }
-    else if (act === 'lookBoard') { if (parlor) parlor.lookAtBoard(); openGuestbook(); }
+    if (act === 'lookBoard') { if (parlor) parlor.lookAtBoard(); openGuestbook(); }
     else if (act === 'guestbook') openGuestbook();
   }
   const o = e.target.closest('[data-open]');
   if (o) $('#' + o.dataset.open).showModal();
 });
-const closeDialogs = () => document.querySelectorAll('dialog[open]').forEach((d) => d.close());
 
 // ---- guestbook (Giscus: comments stored in the repo's GitHub Discussions) ----
 function openGuestbook() {

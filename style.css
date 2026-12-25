@@ -20,13 +20,12 @@ button { font: inherit; }
 
 .topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 6px;
   padding: 10px 14px calc(18px) 16px; background: linear-gradient(rgba(18,10,20,.92), rgba(18,10,20,0)); }
-.logo { font-family: "Dela Gothic One", sans-serif; font-size: 22px; color: #fff; text-decoration: none; margin-right: auto;
+.logo { white-space: nowrap; font-family: "Dela Gothic One", sans-serif; font-size: 22px; color: #fff; text-decoration: none; margin-right: auto;
   text-shadow: 0 0 8px var(--pink), 0 0 20px var(--pink); }
 .logo small { font-size: 12px; letter-spacing: .14em; color: var(--gold); text-shadow: none; margin-left: 6px; }
 .navbtn { background: rgba(18,10,20,.4); border: 1px solid rgba(246,234,208,.28); color: var(--cream); font-size: 14px;
   padding: 7px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
 .navbtn:hover, .navbtn:focus-visible { border-color: var(--gold); color: #fff; }
-.navbtn.hot { border-color: var(--gold); color: var(--gold); }
 .navbtn.icon { padding: 7px 10px; }
 .navbtn.trailer { text-decoration: none; display: inline-flex; align-items: center; }
 .cta .btn { display: inline-flex; align-items: center; }
@@ -74,7 +73,7 @@ button { font: inherit; }
 .noscript { position: absolute; inset: 0 0 auto; height: 100vh; display: grid; place-content: center; padding: 20px; text-align: center; background: var(--ink); z-index: 99; }
 
 @media (max-width: 640px) {
-  .navbtn:not(.hot):not(.icon) { display: none; }
+  .navbtn:not(.onphone):not(.icon) { display: none; }
   .cta { gap: 6px; }
   .hero { left: 10px; right: 10px; bottom: 10px; max-width: none; padding: 14px 16px; }
   .hero p { font-size: 14px; margin: 8px 0 10px; }
@@ -139,6 +138,8 @@ html.reading .topbar { background: rgba(18,10,20,.94); padding-bottom: 10px; }
 .media { display: grid; gap: 16px; }
 .tour .get { margin-bottom: 0; }
 .tour .get .cta { margin: 22px 0 28px; }
+.tour footer { max-width: 1120px; margin: 56px auto 0; padding-top: 24px; border-top: 1px solid rgba(242,193,78,.35); }
+.tour footer p { margin: 0; font-size: 15px; }
 .tour .small { font-size: 13px; opacity: .75; }
 @media (max-width: 820px) {
   .tour { padding: 76px 16px 48px; }
